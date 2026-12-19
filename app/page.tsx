@@ -1,17 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Menu, MoveUpRight, X } from 'lucide-react';
 import { categories } from './catalog';
-
-const company = {
-  name: 'IJENGE',
-  phone: '+254 700 000 000',
-  email: 'hello@strata.example',
-  address: 'Nairobi, Kenya',
-  whatsapp: '254700000000',
-};
+import { ProductActions } from './catalog-ui';
+import { company } from './company';
 
 const photos = {
   hero: '/landing/a72421dc246f260ed0aee78e3a35f0dd.jpg',
@@ -25,7 +19,7 @@ const photos = {
 };
 
 
-const benefits = ['Quality materials, carefully sourced', 'Wholesale and retail pricing', 'Reliable supply, project after project', 'Flexible support for bulk orders', 'Dependable delivery to your site', 'A team that understands the build'];
+const benefits = ['Finishing materials in one place', 'Help estimating material quantities', 'Hada gypsum boards', 'Studs and channels for framing', 'PU and fibre cornices', 'Paint, brushes, wall filler and turf'];
 const homepageProducts = [
   { id: '01', name: 'Skimful Wall Skim Filler', note: 'WALL PREP · 25 KG', image: '/products/skimful-wall-skim-filler.png', shape: 'cat-a', category: 'wall-preparation' },
   { id: '02', name: 'Brilliant White Enamel', note: 'SUPER GLOSS · 4 L', image: '/products/brilliant-white-enamel.png', shape: 'cat-b', category: 'enamel-finishes' },
@@ -37,16 +31,23 @@ const homepageProducts = [
   { id: '08', name: 'Vinyl Silk', note: 'WASHABLE WALL FINISH · 20 L', image: '/products/vinyl-silk-20l.png', shape: 'cat-h', category: 'interior-emulsions' },
 ];
 const projects = [
-  { no: '01', name: 'Residential', text: 'From a first foundation to an entire neighbourhood.', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1300&q=85' },
-  { no: '02', name: 'Commercial', text: 'Materials for places where business moves forward.', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1300&q=85' },
-  { no: '03', name: 'Infrastructure', text: 'The connections that keep communities moving.', image: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1300&q=85' },
-  { no: '04', name: 'Industrial', text: 'Strength and scale for demanding environments.', image: photos.site },
+  { no: '01', name: 'Residential', text: 'From a first foundation to an entire neighbourhood.', details: 'For new builds and renovations, ask about paint, wall filler, Hada gypsum boards, framing, cornices, brushes and turf grass.', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1300&q=85' },
+  { no: '02', name: 'Commercial', text: 'Materials for places where business moves forward.', details: 'For offices, shops and shared spaces, explore gypsum boards, studs and channels, cornices, paints and brushes. Share your quantities to get a tailored quote.', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1300&q=85' },
+  { no: '03', name: 'Infrastructure', text: 'The connections that keep communities moving.', details: 'Tell us the project scope or send a bill of quantities. We can check relevant listed materials such as water pumps, roofing sheets and finishing supplies.', image: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1300&q=85' },
+  { no: '04', name: 'Industrial', text: 'Strength and scale for demanding environments.', details: 'For industrial buildings, ask about roofing sheets, water pumps, paints and gypsum finishing. Our team can confirm current specifications and availability.', image: photos.site },
 ];
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [materials, setMaterials] = useState('');
+  const [activeProject, setActiveProject] = useState<string | null>(null);
+
+  useEffect(() => {
+    const selectedProduct = new URLSearchParams(window.location.search).get('material');
+    if (selectedProduct) setMaterials(selectedProduct);
+  }, []);
 
   function submitQuote(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,27 +75,27 @@ export default function Home() {
         <div className="hero-photo" style={{ backgroundImage: `url(${photos.hero})` }} role="img" aria-label="IJENGE warehouse with construction materials, tools, paint and plumbing supplies" />
         <div className="hero-shade" />
         <div className="hero-top"><a href="#home" className="logo-link header-logo" aria-label="IJENGE home"><img src="/ijenge-logo.png" alt="IJENGE — Build Better Together" /></a><span className="top-note">BUILD BETTER TOGETHER</span><a href="#contact" className="top-contact">LET’S TALK <MoveUpRight size={15}/></a></div>
-        <div className="hero-copy"><p className="eyebrow"><i/> MATERIALS. MOVING PROJECTS.</p><h1>BUILDING<br/>STRONGER<br/><span>FOUNDATIONS</span><br/><em>FOR TOMORROW.</em></h1><div className="hero-bottom"><p>Reliable construction materials engineered to support projects of every scale. From foundation to finishing, quality you can build on.</p><div className="hero-actions"><a className="button button-orange" href="#products">EXPLORE PRODUCTS <ArrowUpRight size={16}/></a><a className="button button-text" href="#contact">REQUEST A QUOTE <ArrowRight size={16}/></a></div></div></div>
+        <div className="hero-copy"><p className="eyebrow"><i/> MATERIALS. MOVING PROJECTS.</p><h1>BUILDING<br/>STRONGER<br/><span>FOUNDATIONS</span><br/><em>FOR TOMORROW.</em></h1><div className="hero-bottom"><p>Building and finishing materials for ceilings, walls, paint and outdoor turf. Bring us your list and we’ll help you plan the quantities.</p><div className="hero-actions"><a className="button button-orange" href="/products">EXPLORE PRODUCTS <ArrowUpRight size={16}/></a><a className="button button-text" href="#contact">REQUEST A QUOTE <ArrowRight size={16}/></a></div></div></div>
         <div className="hero-index"><span>01</span><b> / </b>06</div><div className="hero-vertical">BUILT ON BETTER SUPPLY</div>
         <div className="hero-corner"><span>SUPPLYING AMBITION<br/>ONE PROJECT AT A TIME</span><ArrowDownRight size={19}/></div>
       </section>
 
       <section className="about section-light" id="about">
         <div className="about-kicker"><span>01 / WHO WE ARE</span><span>DEPENDABLE BY DESIGN</span></div>
-        <div className="about-copy"><h2>MORE THAN<br/>JUST <span>BUILDING</span><br/><span>MATERIALS.</span></h2><p>We bring the essentials of a great build within reach. With a considered range, reliable sourcing and service that keeps pace with your project, we help you build with confidence.</p><a className="button button-dark" href="#contact">GET TO KNOW US <ArrowUpRight size={16}/></a></div>
+        <div className="about-copy"><h2>MORE THAN<br/>JUST <span>BUILDING</span><br/><span>MATERIALS.</span></h2><p>Get paint, ceilings, wall finishes and turf grass from one supplier. Share your room sizes or project list and we’ll help estimate the materials you need.</p><a className="button button-dark" href="#contact">GET TO KNOW US <ArrowUpRight size={16}/></a></div>
         <div className="about-image"><img src={photos.worker} alt="Construction professional overseeing a project"/><span className="image-caption">THE PEOPLE BEHIND THE PROGRESS&nbsp; / &nbsp;NAIROBI</span><span className="image-cross">+</span></div>
-        <div className="about-panel"><span className="panel-label">WHAT YOU CAN EXPECT</span><h3>GOOD SUPPLY<br/>BUILDS TRUST.</h3><div className="expect-list">{['Quality materials','Reliable supply','Competitive pricing','Timely delivery'].map((item,i)=><div key={item}><span>0{i+1}</span>{item}<ArrowUpRight size={15}/></div>)}</div><span className="panel-foot">YOUR PROJECT. OUR COMMITMENT.</span></div>
+        <div className="about-panel"><span className="panel-label">WHAT YOU CAN EXPECT</span><h3>GOOD SUPPLY<br/>BUILDS TRUST.</h3><div className="expect-list">{['Materials in one place','Quantity guidance','Brands builders know','WhatsApp ordering'].map((item,i)=><div key={item}><span>0{i+1}</span>{item}<ArrowUpRight size={15}/></div>)}</div><span className="panel-foot">YOUR PROJECT. OUR COMMITMENT.</span></div>
         <div className="about-number">S<span>/</span>01</div>
       </section>
 
       <section className="products section-dark" id="products">
-        <div className="section-head"><div><span className="eyebrow"><i/> 02 / PAINTS & FINISHES</span><h2>A BETTER FINISH<br/><span>STARTS HERE.</span></h2></div><div className="section-intro"><p>Explore our Lush Coat range, from wall preparation and everyday emulsion to specialist protective finishes.</p><a className="text-link" href="#contact">ASK ABOUT AVAILABILITY <ArrowRight size={17}/></a></div></div>
-        <div className="category-grid">{homepageProducts.map((item)=><a className={`category ${item.shape}`} href={`/products/${item.category}`} key={item.id} aria-label={`Browse ${item.name}`}><div className="category-image"><Image src={item.image} alt={`${item.name} by Lush Coat`} fill sizes="(max-width: 700px) 46vw, (max-width: 1050px) 28vw, 20vw"/><span className="category-no">{item.id} / 08</span><span className="circle-arrow"><ArrowUpRight size={20}/></span></div><div className="category-copy"><h3>{item.name}</h3><span>{item.note}</span></div></a>)}</div>
+        <div className="section-head"><div><span className="eyebrow"><i/> 02 / PAINTS & FINISHES</span><h2>A BETTER FINISH<br/><span>STARTS HERE.</span></h2></div><div className="section-intro"><p>Explore our Lush Coat range, from wall preparation and everyday emulsion to specialist protective finishes.</p><a className="text-link" href="/products">VIEW ALL PRODUCT CATEGORIES <ArrowRight size={17}/></a></div></div>
+        <div className="category-grid">{homepageProducts.map((item)=><article className={`category ${item.shape}`} key={item.id}><a className="category-main" href={`/products/${item.category}`} aria-label={`Browse ${item.name}`}><div className="category-image"><Image src={item.image} alt={`${item.name} by Lush Coat`} fill sizes="(max-width: 700px) 46vw, (max-width: 1050px) 28vw, 20vw"/><span className="category-no">{item.id} / 08</span><span className="circle-arrow"><ArrowUpRight size={20}/></span></div><div className="category-copy"><h3>{item.name}</h3><span>{item.note}</span></div></a><ProductActions productName={item.name}/></article>)}</div>
         <div className="products-foot"><span>LUSH COAT PAINTS & FINISHES.</span><span>WALL PREP TO FINAL COAT.</span></div>
       </section>
 
       <section className="strength section-light">
-        <div className="strength-head"><span className="eyebrow dark-eyebrow"><i/> 03 / THE IJENGE STANDARD</span><h2>STRENGTH IN<br/><span>EVERY SUPPLY.</span></h2><p>A great build deserves a supply partner who shows up. We keep the essentials dependable, so your team can keep the work moving.</p></div>
+        <div className="strength-head"><span className="eyebrow dark-eyebrow"><i/> 03 / THE IJENGE STANDARD</span><h2>STRENGTH IN<br/><span>EVERY SUPPLY.</span></h2><p>From Hada boards and framing to paint, cornices and turf, order your finishing materials in one place. Share your room sizes and we can help estimate quantities.</p></div>
         <div className="strength-photo"><img src={photos.site} alt="Concrete construction site with structural formwork" loading="lazy"/><span>SUPPLY THAT KEEPS PACE&nbsp; / &nbsp;02—06</span></div>
         <div className="benefit-list">{benefits.map((benefit,i)=><div key={benefit}><span>0{i+1}</span><p>{benefit}</p><ArrowUpRight size={17}/></div>)}</div>
         <div className="strength-stamp">BUILT<br/><span>ON</span><br/>TRUST<span className="stamp-dot">.</span></div>
@@ -102,20 +103,21 @@ export default function Home() {
 
       <section className="industries section-dark" id="industries">
         <div className="industry-head"><span className="eyebrow"><i/> 04 / WHERE WE WORK</span><h2>FROM THE<br/><span>GROUND UP.</span></h2><p>Every project starts somewhere. Wherever you’re building, we’re ready to help move it forward.</p></div>
-        <div className="project-grid">{projects.map(project=><a className="project" href="#contact" key={project.no}><img src={project.image} alt={`${project.name} construction and built environment`} loading="lazy"/><div className="project-overlay"/><span className="project-no">{project.no} / APPLICATION</span><div className="project-copy"><h3>{project.name}</h3><p>{project.text}</p></div><span className="project-arrow"><ArrowUpRight size={20}/></span></a>)}</div>
+        <div className="project-grid">{projects.map(project=><article className={`project${activeProject===project.no?' is-active':''}`} key={project.no}><img src={project.image} alt={`${project.name} construction and built environment`} loading="lazy"/><div className="project-overlay"/><button type="button" className="project-trigger" aria-expanded={activeProject===project.no} aria-controls={activeProject===project.no?'application-detail-panel':undefined} aria-label={`${activeProject===project.no?'Hide':'Show'} ${project.name} materials details`} onClick={()=>setActiveProject(activeProject===project.no?null:project.no)}><span className="project-no">{project.no} / APPLICATION</span><span className="project-copy"><span className="project-title">{project.name}</span><span className="project-summary">{project.text}</span></span><span className="project-arrow"><ArrowUpRight size={20}/></span></button></article>)}</div>
+        {activeProject && <section className="application-detail-panel" id="application-detail-panel" aria-live="polite"><div><span className="eyebrow"><i/> APPLICATION / {activeProject}</span><h3>{projects.find(project=>project.no===activeProject)?.name} MATERIALS</h3></div><p>{projects.find(project=>project.no===activeProject)?.details}</p><a href="#contact" onClick={()=>setActiveProject(null)}>DISCUSS YOUR PROJECT <ArrowRight size={15}/></a><button type="button" aria-label="Close application details" onClick={()=>setActiveProject(null)}><X size={17}/></button></section>}
         <div className="industry-footer"><span>ONE TRUSTED SOURCE.</span><span>SPACE TO BUILD WHAT’S NEXT.</span></div>
       </section>
 
-      <section className="quote-section" id="contact"><div className="quote-image" style={{backgroundImage:`url(${photos.hero})`}}/><div className="quote-orange"/><div className="quote-heading"><span className="eyebrow"><i/> 05 / START A CONVERSATION</span><h2>LET’S BUILD<br/>SOMETHING<br/><span>STRONGER.</span></h2><p>Tell us what you’re building. We’ll help you find the right materials to get there.</p><div className="direct-contact"><span>READY TO TALK?</span><a href={`tel:${company.phone.replaceAll(' ','')}`}>{company.phone}</a><a href={`mailto:${company.email}`}>{company.email}</a></div></div>
+      <section className="quote-section" id="contact"><div className="quote-image" style={{backgroundImage:`url(${photos.hero})`}}/><div className="quote-orange"/><div className="quote-heading"><span className="eyebrow"><i/> 05 / START A CONVERSATION</span><h2>LET’S BUILD<br/>SOMETHING<br/><span>STRONGER.</span></h2><p>Send your materials list or describe the job. We’ll check stock, help with quantities and reply with a quote.</p><div className="direct-contact"><span>READY TO TALK?</span><a href={`tel:${company.phone.replaceAll(' ','')}`}>{company.phone}</a><a href={`mailto:${company.email}`}>{company.email}</a></div></div>
         <form className="quote-form" onSubmit={submitQuote}>
           <div className="form-heading"><span>QUOTE REQUEST</span><span>ALL FIELDS MARKED * ARE REQUIRED</span></div>
-          <div className="form-grid"><label>FULL NAME *<input name="name" placeholder="Your name" required autoComplete="name"/></label><label>PHONE NUMBER *<input name="phone" placeholder="+254" required type="tel" autoComplete="tel"/></label><label>EMAIL ADDRESS *<input name="email" placeholder="you@company.com" required type="email" autoComplete="email"/></label><label>COMPANY NAME<input name="company" placeholder="Company (optional)" autoComplete="organization"/></label><label className="wide">MATERIALS REQUIRED *<input name="materials" placeholder="e.g. cement, reinforcement steel" required/></label><label>ESTIMATED QUANTITY<input name="quantity" placeholder="Quantity / unit"/></label><label>DELIVERY LOCATION *<input name="location" placeholder="Town or project site" required autoComplete="address-level2"/></label><label className="wide">ADDITIONAL REQUIREMENTS<textarea name="requirements" placeholder="Tell us a little more about your project" rows={3}/></label></div>
+          <div className="form-grid"><label>FULL NAME *<input name="name" placeholder="Your name" required autoComplete="name"/></label><label>PHONE NUMBER *<input name="phone" placeholder="+254" required type="tel" autoComplete="tel"/></label><label>EMAIL ADDRESS *<input name="email" placeholder="you@company.com" required type="email" autoComplete="email"/></label><label>COMPANY NAME<input name="company" placeholder="Company (optional)" autoComplete="organization"/></label><label className="wide">MATERIALS REQUIRED *<input name="materials" value={materials} onChange={(event) => setMaterials(event.target.value)} placeholder="e.g. Hada boards, paint brushes" required/></label><label>ESTIMATED QUANTITY<input name="quantity" placeholder="Quantity / unit"/></label><label>DELIVERY LOCATION *<input name="location" placeholder="Town or project site" required autoComplete="address-level2"/></label><label className="wide">ADDITIONAL REQUIREMENTS<textarea name="requirements" placeholder="Tell us a little more about your project" rows={3}/></label></div>
           <div className="form-submit"><button type="submit" className="button button-orange" disabled={sending}>{sending ? 'PREPARING…' : 'REQUEST MY QUOTE'} <ArrowUpRight size={16}/></button><a className="whatsapp-link" href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noreferrer">CHAT ON WHATSAPP <ArrowUpRight size={15}/></a></div>
           {message && <p className="form-feedback" role="status">{message}</p>}
         </form><div className="quote-mark">I<span>.</span></div>
       </section>
 
-      <footer className="footer"><div className="footer-main"><div className="footer-brand"><a href="#home" className="logo-link footer-logo" aria-label="IJENGE home"><img src="/ijenge-logo.png" alt="IJENGE — Build Better Together" /></a><p>Materials for what comes next.<br/>Build better together.</p><a className="footer-address" href="https://maps.google.com/?q=Nairobi+Kenya" target="_blank" rel="noreferrer">{company.address}<ArrowUpRight size={13}/></a></div><div className="footer-column"><span>EXPLORE</span><a href="#about">About us</a><a href="#products">Products</a><a href="#industries">Industries</a><a href="#contact">Request a quote</a></div><div className="footer-column"><span>PRODUCTS</span>{categories.map((category)=><a href={`/products/${category.slug}`} key={category.slug}>{category.name}</a>)}</div><div className="footer-column"><span>GET IN TOUCH</span><a href={`tel:${company.phone.replaceAll(' ','')}`}>{company.phone}</a><a href={`mailto:${company.email}`}>{company.email}</a><a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={12}/></a></div><a href="#home" className="back-top">BACK TO TOP <ArrowUpRight size={15}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {company.name} MATERIALS. ALL RIGHTS RESERVED.</span><a href={`mailto:${company.email}?subject=Privacy%20policy%20request`}>PRIVACY POLICY</a><span>BUILT FOR WHAT’S NEXT<span className="orange">.</span></span></div></footer>
+      <footer className="footer"><div className="footer-main"><div className="footer-brand"><a href="#home" className="logo-link footer-logo" aria-label="IJENGE home"><img src="/ijenge-logo.png" alt="IJENGE — Build Better Together" /></a><p>{company.description}<br/>Build better together.</p><span className="footer-address">{company.locationNote}</span></div><div className="footer-column"><span>EXPLORE</span><a href="#about">About us</a><a href="/products">Products</a><a href="#industries">Industries</a><a href="#contact">Request a quote</a></div><div className="footer-column"><span>PRODUCTS</span>{categories.map((category)=><a href={`/products/${category.slug}`} key={category.slug}>{category.name}</a>)}</div><div className="footer-column"><span>GET IN TOUCH</span><a href={`tel:${company.phone.replaceAll(' ','')}`}>{company.phone}</a><a href={`mailto:${company.email}`}>{company.email}</a><a href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={12}/></a></div><a href="#home" className="back-top">BACK TO TOP <ArrowUpRight size={15}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {company.name} MATERIALS. ALL RIGHTS RESERVED.</span><a href={`mailto:${company.email}?subject=Privacy%20policy%20request`}>PRIVACY POLICY</a><span>BUILT FOR WHAT’S NEXT<span className="orange">.</span></span></div></footer>
     </div>
   </main>;
 }

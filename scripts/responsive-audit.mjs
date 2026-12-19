@@ -14,6 +14,9 @@ const categoryPaths = [
   '/products/wall-preparation', '/products/interior-emulsions',
   '/products/enamel-finishes', '/products/epoxy-coatings',
   '/products/automotive-paints', '/products/textured-exterior-finishes',
+  '/products/water-pumps', '/products/roofing-sheets', '/products/gypsum-boards',
+  '/products/metal-studs-channels', '/products/gyproc-filler',
+  '/products/cornices', '/products/paint-brushes', '/products/artificial-turf',
 ];
 
 await fs.mkdir(output, { recursive: true });
@@ -48,6 +51,7 @@ async function inspect(pathname, width, height, screenshotName) {
     hamburger: (() => { const item = document.querySelector('.menu-toggle'); if (!item) return null; const rect = item.getBoundingClientRect(); return { width: Math.round(rect.width), height: Math.round(rect.height), display: getComputedStyle(item).display }; })(),
     railDisplay: getComputedStyle(document.querySelector('.rail') || document.body).display,
     categoryColumns: document.querySelector('.category-grid') ? getComputedStyle(document.querySelector('.category-grid')).gridTemplateColumns : null,
+    productActionCount: document.querySelectorAll('.product-actions a').length,
     smallTouchTargets: window.innerWidth <= 1023 ? Array.from(document.querySelectorAll('a,button,input,textarea,select,[role="button"]')).filter((item) => { const rect = item.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44); }).map((item) => ({ label: (item.getAttribute('aria-label') || item.textContent || item.name || '').trim().replace(/\s+/g, ' ').slice(0, 32), width: Math.round(item.getBoundingClientRect().width), height: Math.round(item.getBoundingClientRect().height) })).slice(0, 15) : [],
   }));
   await page.screenshot({ path: path.join(output, screenshotName), fullPage: true, animations: 'disabled' });
@@ -57,7 +61,7 @@ async function inspect(pathname, width, height, screenshotName) {
 const results = [];
 for (const [width, height] of viewports) results.push(await inspect('/', width, height, `home-${width}x${height}.png`));
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
-  for (const route of categoryPaths) results.push(await inspect(route, width, height, `${route.split('/').at(-1)}-${width}x${height}.png`));
+  for (const route of [...categoryPaths, '/book-a-call?product=Surface%20Water%20Pump']) results.push(await inspect(route, width, height, `${route.split('?')[0].split('/').at(-1)}-${width}x${height}.png`));
 }
 
 await page.setViewportSize({ width: 390, height: 844 });
@@ -76,7 +80,42 @@ if (await menu.isVisible()) {
 }
 await page.goto(`${origin}/products/interior-emulsions`, { waitUntil: 'domcontentloaded' });
 if (!(await page.getByRole('heading', { name: 'Interior Emulsions' }).isVisible())) failures.push('category page heading missing');
+await page.goto(`${origin}/products/water-pumps`, { waitUntil: 'domcontentloaded' });
+const productQuote = page.locator('.catalog-product .product-action-quote').first();
+const productWhatsApp = page.locator('.catalog-product .product-action-whatsapp').first();
+const quoteDestination = new URL(await productQuote.getAttribute('href'), origin);
+if (quoteDestination.searchParams.get('material') !== 'Surface Water Pump') failures.push('product quote link does not select the correct material');
+const whatsappDestination = new URL(await productWhatsApp.getAttribute('href'));
+const whatsappMessage = whatsappDestination.searchParams.get('text') || '';
+if (!whatsappMessage.includes('Surface Water Pump') || !whatsappMessage.includes('current price and availability')) failures.push('product WhatsApp message is missing product or enquiry details');
+await productQuote.click();
+await page.waitForFunction(() => document.querySelector('input[name="materials"]')?.value === 'Surface Water Pump', null, { timeout: 5000 }).catch(() => failures.push('product quote action did not prefill the quote form'));
+if (await page.locator('.category-grid > .category .product-actions').count() !== 8) failures.push('homepage products are missing product actions');
+if (await page.locator('.category-grid > .category .product-action-call').count() !== 8) failures.push('homepage products are missing book-a-call actions');
+await page.goto(`${origin}/book-a-call?product=Surface%20Water%20Pump`, { waitUntil: 'domcontentloaded' });
+if (await page.locator('input[name="product"]').inputValue() !== 'Surface Water Pump') failures.push('book-a-call route did not prefill the product');
+const callDate = page.locator('input[name="date"]');
+if (await callDate.getAttribute('type') !== 'date') failures.push('book-a-call date picker is missing');
+const earliestCallDate = await callDate.getAttribute('min');
+if (!earliestCallDate) failures.push('book-a-call date picker allows dates before today');
+for (const [name, value] of [['name', 'Test Customer'], ['phone', '+254700000000'], ['date', earliestCallDate || '']]) await page.locator(`input[name="${name}"]`).fill(value);
+await page.locator('.call-booking-submit').click();
+await page.getByRole('link', { name: /Send request on WhatsApp/i }).waitFor({ timeout: 3000 }).catch(() => failures.push('call booking did not prepare a WhatsApp request'));
+const callLink = await page.locator('.call-booking-whatsapp').getAttribute('href');
+const callMessage = callLink ? new URL(callLink).searchParams.get('text') || '' : '';
+if (!callMessage.includes('Surface Water Pump') || !callMessage.includes('Test Customer') || !callMessage.includes('Preferred day:')) failures.push('call booking WhatsApp message is missing booking details');
 await page.goto(origin, { waitUntil: 'domcontentloaded' });
+const residentialToggle = page.locator('.project-trigger').first();
+await residentialToggle.click();
+if (await residentialToggle.getAttribute('aria-expanded') !== 'true') failures.push('industry card did not expose expanded state');
+if (!(await page.locator('#application-detail-panel').getByText(/Hada gypsum boards/i).count())) failures.push('industry detail panel did not show residential material details');
+await page.locator('#application-detail-panel').getByRole('link', { name: /Discuss your project/i }).click();
+if (new URL(page.url()).hash !== '#contact') failures.push('industry detail CTA did not reach the quote section');
+await page.goto(origin, { waitUntil: 'domcontentloaded' });
+if (await page.locator('.category-grid > .category .product-action-quote').count() !== 8 || await page.locator('.category-grid > .category .product-action-whatsapp').count() !== 8) failures.push('homepage products are missing quote or WhatsApp actions');
+if (!(await page.locator('a[href="tel:+254711338518"]').count())) failures.push('phone link is missing or incorrect');
+if (!(await page.locator('a[href="mailto:Ijengekenya@gmail.com"]').count())) failures.push('company email link is missing or incorrect');
+if (!(await page.locator('a[href="https://wa.me/254711338518"]').count())) failures.push('WhatsApp link is missing or incorrect');
 const quoteForm = page.locator('#contact form');
 if (!(await quoteForm.evaluate((form) => !form.checkValidity()))) failures.push('quote form allows empty required fields');
 for (const [name, value] of [['name', 'Test Customer'], ['phone', '+254700000000'], ['email', 'test@example.com'], ['materials', 'Cement'], ['location', 'Nairobi']]) {
