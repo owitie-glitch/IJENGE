@@ -1,3 +1,5 @@
+import { Traffic } from './traffic';
+import { configured } from './server/backend';
 import type { Metadata } from 'next';
 import '@fontsource-variable/manrope';
 import '@fontsource/barlow-condensed/latin-700.css';
@@ -20,6 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
+        {configured && <Traffic />}
         {children}
       </body>
     </html>

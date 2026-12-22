@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Layers, Menu, Phone, Search, X } from 'lucide-react';
-import { categories, getCategoryProducts } from './catalog';
+import { productsFor, type Site } from './site';
 import { LandingClock } from './landing-clock';
 import styles from './landing-hero.module.css';
 
-const ranges = categories.map(category => ({
-  ...category,
-  keywords: [
-    category.name,
-    category.description,
-    ...getCategoryProducts(category).map(product => product.name + ' ' + product.note),
-  ].join(' ').toLowerCase(),
-}));
-
-function MaterialSearch() {
+function MaterialSearch({ site }: { site: Site }) {
+  const ranges = site.categories.map(category => ({
+    ...category,
+    keywords: [
+      category.name,
+      category.description,
+      ...productsFor(category, site.products).map(product => product.name + ' ' + product.note),
+    ].join(' ').toLowerCase(),
+  }));
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const terms = query.trim().toLowerCase().split(/\s+/);
@@ -57,7 +56,7 @@ const sections = [
   ['contact', 'Contact'],
 ];
 
-export function LandingHeader({ ready }: { ready: boolean }) {
+export function LandingHeader({ ready, site }: { ready: boolean; site: Site }) {
   const menu = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -86,7 +85,7 @@ export function LandingHeader({ ready }: { ready: boolean }) {
         <a href="#contact">Contact</a>
       </nav>
       <div className={`hero-top ${styles.tools}`}>
-        <MaterialSearch />
+        <MaterialSearch site={site} />
         <LandingClock />
       </div>
       <div className="mobile-header" ref={menu} onKeyDown={event => {
@@ -123,12 +122,14 @@ export function LandingHeader({ ready }: { ready: boolean }) {
   );
 }
 
-export function LandingHero() {
+export function LandingHero({ site }: { site: Site }) {
+  const { home } = site;
+  const range = (slug: string) => site.categories.some(item => item.slug === slug) ? '/products/' + slug : '/products';
   return (
     <section className={styles.hero}>
       <div className={styles.stage}>
-        <img className={styles.portrait} src="/landing/craftsman.webp" fetchPriority="high"
-          alt="Construction professional wearing an orange hard hat" />
+        <img className={styles.portrait} src={home.portrait} fetchPriority="high"
+          alt={home.portraitAlt} />
         <img className={styles.stone} src="/landing/basalt.webp" alt="" />
         <a href="#about" className={styles.about}>
           <Layers size={30} strokeWidth={2.2} aria-hidden="true" />
@@ -136,7 +137,7 @@ export function LandingHero() {
           <span>About IJENGE</span>
         </a>
         <div className={styles.intro}>
-          <h1>Built<br />for<br />real<br />work</h1>
+          <h1>{home.headline}</h1>
           <div className={styles.actions}>
             <a className={styles.catalog} href="/products">
               Open catalog <ArrowUpRight size={17} aria-hidden="true" />
@@ -147,20 +148,20 @@ export function LandingHero() {
           </div>
         </div>
         <div className={styles.callout}>
-          <h2>Building &amp;<br /> finishing<br /> materials</h2>
-          <p>Paint, gypsum boards and steel framing for your next project.</p>
+          <h2>{home.heading}</h2>
+          <p>{home.summary}</p>
           <a href="#contact">Request a quote <ArrowDownRight size={15} aria-hidden="true" /></a>
         </div>
 
-        <a className={styles.brush} href="/products/paint-brushes">
+        <a className={styles.brush} href={range('paint-brushes')}>
           <img src="/landing/paint-brush.webp" alt="" />
           <span>Paint<br />brushes</span>
           <ArrowUpRight aria-hidden="true" size={26} />
         </a>
-        <a className={styles.steel} href="/products/metal-studs-channels" aria-label="Metal studs and channels">
+        <a className={styles.steel} href={range('metal-studs-channels')} aria-label="Metal studs and channels">
           <img src="/landing/steel.webp" alt="" />
         </a>
-        <a className={styles.finish} href="/products/textured-exterior-finishes">
+        <a className={styles.finish} href={range('textured-exterior-finishes')}>
           <span>Textured<br />exterior<br />finishes</span>
           <span>View range <ArrowUpRight size={30} strokeWidth={1.5} aria-hidden="true" /></span>
           <img src="/landing/plaster-texture.webp" alt="" />

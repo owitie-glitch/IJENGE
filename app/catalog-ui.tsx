@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
 import type { CatalogProduct, ProductCategory } from './catalog';
+import { priceLabel } from './site';
 import { bookCallHref, productQuoteHref, productWhatsAppHref } from './company';
 
 export function CatalogHeader() {
@@ -29,11 +30,13 @@ export function CatalogHeader() {
 
 export function ProductCard({
   product,
+  whatsapp,
   categoryName = 'MATERIALS',
   categorySlug,
   index = 0,
 }: {
   product: CatalogProduct;
+  whatsapp: string;
   categoryName?: string;
   categorySlug?: string;
   index?: number;
@@ -43,6 +46,7 @@ export function ProductCard({
       <div className="catalog-product-image">
         <Image
           src={product.image}
+          unoptimized={product.image.startsWith('/media/')}
           alt=""
           fill
           sizes="(max-width: 540px) 90vw, (max-width: 700px) 46vw, (max-width: 1050px) 45vw, 28vw"
@@ -56,18 +60,18 @@ export function ProductCard({
           ) : (
             <span>{categoryName}</span>
           )}
-          <span>PRICE ON REQUEST</span>
+          <span>Price {priceLabel(product)}</span>
         </div>
         <h3>{product.name}</h3>
         <p>{product.description}</p>
-        <span className="catalog-product-note">{product.note}</span>
-        <ProductActions productName={product.name} />
+        <span className="catalog-product-note">{[product.note, product.availability].filter(Boolean).join(' · ')}</span>
+        <ProductActions whatsapp={whatsapp} productName={product.name} />
       </div>
     </article>
   );
 }
 
-export function ProductActions({ productName, onQuote }: { productName: string; onQuote?: () => void }) {
+export function ProductActions({ productName, whatsapp, onQuote }: { productName: string; whatsapp: string; onQuote?: () => void }) {
   return (
     <div className="product-actions">
       <Link
@@ -80,7 +84,7 @@ export function ProductActions({ productName, onQuote }: { productName: string; 
       </Link>
       <a
         className="product-action-whatsapp"
-        href={productWhatsAppHref(productName)}
+        href={productWhatsAppHref(productName, whatsapp)}
         target="_blank"
         rel="noreferrer"
         aria-label={`WhatsApp enquiry about ${productName} (opens in a new tab)`}
@@ -95,45 +99,6 @@ export function ProductActions({ productName, onQuote }: { productName: string; 
         BOOK A CALL <ArrowUpRight aria-hidden="true" size={14} />
       </Link>
     </div>
-  );
-}
-
-export function CategoryCard({
-  category,
-  index,
-  count,
-}: {
-  category: ProductCategory;
-  index: number;
-  count: number;
-}) {
-  return (
-    <article className="catalog-category-card">
-      <Link className="catalog-category-main" href={`/products/${category.slug}`}>
-        <div className="catalog-category-image">
-          <Image
-            src={category.image}
-            alt={category.name}
-            fill
-            sizes="(max-width: 700px) 45vw, (max-width: 1050px) 30vw, 24vw"
-          />
-          <span>
-            {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-          </span>
-          <i>
-            <ArrowUpRight aria-hidden="true" size={19} />
-          </i>
-        </div>
-        <div className="catalog-category-copy">
-          <h2>{category.name}</h2>
-          <p>{category.description}</p>
-          <span>
-            EXPLORE CATEGORY <ArrowRight aria-hidden="true" size={14} />
-          </span>
-        </div>
-      </Link>
-      <ProductActions productName={category.name} />
-    </article>
   );
 }
 

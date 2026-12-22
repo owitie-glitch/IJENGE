@@ -5,11 +5,11 @@ export const company = {
   email: 'Ijengekenya@gmail.com',
   whatsapp: '254711338518',
   locationNote: 'Pickup location shared on request',
-} as const;
+};
 
-export function productWhatsAppHref(productName: string) {
+export function productWhatsAppHref(productName: string, whatsapp: string) {
   const message = `Hello IJENGE, I’m enquiring about ${productName}. Please share the current price and availability. Quantity needed: ____. Delivery or pickup location: ____.`;
-  return `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
 export function productQuoteHref(productName: string) {

@@ -101,7 +101,7 @@ a svg, button svg { transition: transform .2s ease; }
 .quote-image, .quote-orange { position: absolute; inset: 0; z-index: -1; }
 
 /* Content and product ranges */
-.section-light { background: radial-gradient(ellipse at 92% 80%, #ff9b4833, transparent 46%), var(--paper); color: var(--ink); --orange: var(--rust); --muted: #4c5055; }
+.section-light { overflow-wrap: anywhere; background: radial-gradient(ellipse at 92% 80%, #ff9b4833, transparent 46%), var(--paper); color: var(--ink); --orange: var(--rust); --muted: #4c5055; }
 .section-light .button-dark { --orange: #ff9b48; }
 .about, .strength, .industries, .quote-section { padding: var(--space) var(--gutter); }
 .about, .strength { display: grid; grid-template-columns: 1fr .94fr .9fr; align-items: center; gap: 3vw; }
@@ -141,7 +141,7 @@ a svg, button svg { transition: transform .2s ease; }
 .catalog-product-index { position: absolute; top: .75rem; left: .75rem; padding: .35rem .7rem; border-radius: 2rem; background: var(--glass-sheen), var(--glass-deep); box-shadow: var(--glass-edge); color: white; font: var(--label); }
 .project-arrow { position: absolute; bottom: .75rem; right: .75rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1px solid; background: white; color: var(--ink); }
 .project-trigger:hover .project-arrow, .is-active .project-arrow { background: var(--orange); color: var(--black); border-color: var(--orange); }
-.catalog-product h3 { font-size: clamp(1.75rem,2.2vw,2.5rem); line-height: 1.02; margin: 1rem 0 .5rem; font-weight: 700; }
+.catalog-product h3 { overflow-wrap: anywhere; font-size: clamp(1.75rem,2.2vw,2.5rem); line-height: 1.02; margin: 1rem 0 .5rem; font-weight: 700; }
 .catalog-product-note { color: var(--muted); display: block; font: var(--label); text-transform: uppercase; }
 .industry-footer { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
 
@@ -218,3 +218,5 @@ input:user-invalid { border-color: #ff9f90; }
 .back-top { grid-column: 1/-1; justify-self: end; }
 .footer-bottom { align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .footer-bottom a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .25rem; }
+.online-enquiry { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.online-enquiry p { margin: .5rem 0; }

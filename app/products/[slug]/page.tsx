@@ -2,27 +2,27 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { categories, getCategoryProducts } from '../../catalog';
+import { published } from '../../server/store';
+import { productsFor } from '../../site';
 import { BackLink, CatalogFooter, CatalogHeader, CategoryGallery, ProductCard } from '../../catalog-ui';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return categories.map((category) => ({ slug: category.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = categories.find((item) => item.slug === slug);
+  const category = (await published()).categories.find((item) => item.slug === slug);
   if (!category) return { title: 'Category not found | IJENGE' };
   return { title: `${category.name} | IJENGE`, description: category.description };
 }
 
 export default async function ProductCategoryPage({ params }: PageProps) {
   const { slug } = await params;
+  const { categories, products, company } = await published();
   const category = categories.find((item) => item.slug === slug);
   if (!category) notFound();
-  const categoryProducts = getCategoryProducts(category);
+  const categoryProducts = productsFor(category, products);
 
   return (
     <div className="catalog-page">
@@ -44,6 +44,7 @@ export default async function ProductCategoryPage({ params }: PageProps) {
           <div className="category-detail-image">
             <Image
               src={category.image}
+              unoptimized={category.image.startsWith('/media/')}
               alt={category.name}
               fill
               sizes="(max-width: 700px) 90vw, 44vw"
@@ -70,6 +71,7 @@ export default async function ProductCategoryPage({ params }: PageProps) {
               <ProductCard
                 key={product.slug}
                 product={product}
+              whatsapp={company.whatsapp}
                 categoryName={category.name}
                 categorySlug={category.slug}
                 index={index}

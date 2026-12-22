@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { company } from '../company';
+import { published } from '../server/store';
 import { CategoryMenu } from './catalog-controls';
 import { CatalogRange } from './catalog-range';
 import { ArrowUpRight } from 'lucide-react';
@@ -17,6 +17,8 @@ type Props = { searchParams: Promise<{ range?: string; page?: string }> };
 
 export default async function ProductCategoriesPage({ searchParams }: Props) {
   const params = await searchParams;
+  const site = await published();
+  const { company, categories } = site;
   return (
     <div className={styles.store}>
       <div className={styles.container}>
@@ -25,7 +27,7 @@ export default async function ProductCategoriesPage({ searchParams }: Props) {
             <Image src="/ijenge-logo.png" width={1656} height={605} alt="IJENGE" priority />
           </Link>
           <nav className={styles.navigation} aria-label="Catalog navigation">
-            <CategoryMenu />
+            <CategoryMenu categories={categories} />
             <Link href="/#about">About us</Link>
             <Link href="/#industries">Industries</Link>
             <Link href="/#contact">Contact</Link>
@@ -38,7 +40,7 @@ export default async function ProductCategoriesPage({ searchParams }: Props) {
             <span aria-current="page">Products</span>
           </nav>
           <h1 className={styles.title}>Materials <span>catalog</span></h1>
-          <CatalogRange range={params.range} page={Number(params.page)} />
+          <CatalogRange site={site} range={params.range} page={Number(params.page)} />
         </main>
         <footer className={styles.footer}>
           <Link href="/">IJENGE</Link>

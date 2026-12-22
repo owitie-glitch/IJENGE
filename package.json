@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "responsive:audit": "node scripts/responsive-audit.mjs",
-    "accessibility:audit": "node scripts/accessibility-audit.mjs"
+    "accessibility:audit": "node scripts/accessibility-audit.mjs",
+    "admin:owner": "node --env-file-if-exists=.env.local scripts/create-owner.mjs",
+    "admin:audit": "node scripts/admin-audit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
@@ -15,13 +17,17 @@
     "@fontsource/big-shoulders-stencil-display": "^5.3.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/norican": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.0.0",
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.468.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwindcss": "^4.0.0"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

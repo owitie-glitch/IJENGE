@@ -2,6 +2,8 @@ export type CatalogProduct = {
   slug: string;
   name: string;
   note: string;
+  price?: number;
+  availability?: 'In stock' | 'On order' | 'Out of stock';
   image: string;
   description: string;
 };
@@ -252,9 +254,3 @@ export const categories: ProductCategory[] = [
     productSlugs: ['artificial-turf'],
   },
 ];
-
-export function getCategoryProducts(category: ProductCategory) {
-  return category.productSlugs
-    .map((slug) => products.find((product) => product.slug === slug))
-    .filter((product): product is CatalogProduct => Boolean(product));
-}

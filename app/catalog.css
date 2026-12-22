@@ -54,7 +54,7 @@
 .catalog-intro-index { color: var(--orange); font: var(--label); }
 .category-detail-image, .catalog-range-gallery-image { box-shadow: 0 0 0 .5rem #ffffff29, 0 0 0 calc(.5rem + 1px) #ffffff61, 0 16px 48px #0003; }
 .catalog-back { margin-bottom: 1.5rem; }
-.category-detail-copy h1 { font-size: clamp(3rem,6.1vw,6.5rem); margin-block: 1.25rem; }
+.category-detail-copy h1 { overflow-wrap: anywhere; font-size: clamp(3rem,6.1vw,6.5rem); margin-block: 1.25rem; }
 .category-detail-count, .catalog-range-gallery figcaption { display: block; margin-top: 1rem; color: var(--muted); font: var(--label); }
 .category-detail-image { aspect-ratio: 1.36; }
 .category-products-heading .eyebrow { width: 100%; }

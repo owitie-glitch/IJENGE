@@ -154,7 +154,7 @@
 }
 .card:focus-within, .card:hover { background-color: #ffffff0f; }
 .productTitle { font: 550 clamp(1.125rem, 1.6vw, 1.4rem)/1.25 var(--body); letter-spacing: -.04em; }
-.preview { display: block; text-align: left; width: 100%; letter-spacing: inherit; }
+.preview { overflow-wrap: anywhere; display: block; text-align: left; width: 100%; letter-spacing: inherit; }
 .preview:hover { color: var(--orange); }
 .photo {
   display: block;
@@ -184,6 +184,8 @@
   box-shadow: var(--glass-edge);
   font: 550 .75rem/1.35 var(--body);
   letter-spacing: .01em;
+  max-width: 90%;
+  overflow-wrap: anywhere;
   color: var(--white);
   background: var(--glass-sheen), var(--glass-deep);
 }

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import { RequestDraft } from '../request-draft';
 import { FormField, validateRequest } from '../form-field';
-import { company } from '../company';
 
 function localDateValue(date: Date) {
   const year = date.getFullYear();
@@ -13,7 +12,7 @@ function localDateValue(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-export function CallBookingForm({ product }: { product: string }) {
+export function CallBookingForm({ product, whatsapp, online }: { product: string; whatsapp: string; online: boolean }) {
   const [minimumDate, setMinimumDate] = useState('');
   const [whatsAppLink, setWhatsAppLink] = useState('');
 
@@ -46,7 +45,7 @@ export function CallBookingForm({ product }: { product: string }) {
       'Please confirm a suitable call time.',
     ].filter(Boolean);
 
-    setWhatsAppLink(`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`);
+    setWhatsAppLink(`https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`);
   }
 
   return (
@@ -86,7 +85,7 @@ export function CallBookingForm({ product }: { product: string }) {
           <FormField label="Notes" wide name="notes" placeholder="Optional details for the call" />
         </div>
         {whatsAppLink ? (
-          <RequestDraft kind="call" href={whatsAppLink} />
+          <RequestDraft online={online} kind="call" href={whatsAppLink} />
         ) : (
           <button className="call-booking-submit" type="submit">
             PREPARE CALL REQUEST <ArrowUpRight aria-hidden="true" size={16} />

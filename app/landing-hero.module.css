@@ -168,6 +168,10 @@
   padding-top: calc(var(--stage-height) * .084);
   gap: 2.1vw;
 }
+.intro h1, .callout h2 { white-space: pre-line; overflow-wrap: anywhere; }
+.intro h1 { max-width: 27vw; }
+@media (max-width: 63.99rem) { .intro h1 { max-width: 32vw; } }
+@media (max-width: 45rem) { .intro h1 { max-width: 51vw; } }
 .intro h1 {
   margin-left: -.05em;
   font: 350 min(6.6vw, var(--stage-height) * .107)/.9 var(--body);
@@ -346,6 +350,7 @@
 .dialog {
   margin: auto;
   width: min(32rem, 92vw);
+  overflow-wrap: anywhere;
   border-radius: var(--glass-radius);
   background: var(--glass-sheen), var(--glass-deep);
   box-shadow: var(--glass-shadow);

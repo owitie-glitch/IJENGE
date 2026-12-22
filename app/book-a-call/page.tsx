@@ -1,3 +1,5 @@
+import { configured } from '../server/backend';
+import { published } from '../server/store';
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { CatalogFooter, CatalogHeader } from '../catalog-ui';
@@ -47,7 +49,7 @@ export default async function BookACallPage({ searchParams }: PageProps) {
               BACK TO PRODUCTS <ArrowRight aria-hidden="true" size={15} />
             </a>
           </div>
-          <CallBookingForm product={product ?? ''} />
+          <CallBookingForm online={configured} whatsapp={(await published()).company.whatsapp} product={product ?? ''} />
         </section>
       </main>
       <CatalogFooter />
