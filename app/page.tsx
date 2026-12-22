@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Menu, MoveUpRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { categories } from './catalog';
 import { HomeProducts } from './products/home-products';
 import { RequestDraft } from './request-draft';
 import { FormField, validateRequest } from './form-field';
 import { company } from './company';
-import { LandingClock } from './landing-clock';
+import { LandingHeader, LandingHero } from './landing-hero';
 
 const photos = {
-  hero: '/landing/finishing-materials.webp',
+  finishing: '/landing/finishing-materials.webp',
   worker: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1100&q=85',
   site: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1800&q=85',
 };
@@ -58,19 +58,9 @@ const projects = [
   },
 ];
 
-const sections = [
-  ['home', 'Home'],
-  ['about', 'About us'],
-  ['products', 'Products'],
-  ['industries', 'Industries'],
-  ['contact', 'Contact'],
-];
-
 export default function Home() {
-  const menu = useRef<HTMLElement>(null);
   const projectTrigger = useRef<HTMLButtonElement>(null);
   const [ready, setReady] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [quoteLink, setQuoteLink] = useState('');
   const [materials, setMaterials] = useState('');
   const [activeProject, setActiveProject] = useState<string | null>(null);
@@ -90,19 +80,6 @@ export default function Home() {
       projectDetails.current?.scrollIntoView({ block: 'nearest' });
     }
   }, [activeProject]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function closeOutside(event: Event) {
-      if (!menu.current?.contains(event.target as Node)) setMenuOpen(false);
-    }
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('focusin', closeOutside);
-    };
-  }, [menuOpen]);
 
   function closeProject() {
     setActiveProject(null);
@@ -132,125 +109,11 @@ export default function Home() {
   }
 
   return (
-    <>
-      <div className="rail">
-        <a href="#home" className="brand-mark" aria-label="IJENGE home">
-          <img className="rail-logo" src="/ijenge-mark.png" alt="IJENGE house mark" />
-        </a>
-        <nav aria-label="Primary">
-          {sections.map(([href, label], i) => (
-            <a key={href} href={`#${href}`}>
-              <span aria-hidden="true">0{i + 1}</span>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <a href="#contact" className="rail-quote">
-          Request a quote <ArrowUpRight aria-hidden="true" size={15} />
-        </a>
-      </div>
-
-      <header
-        ref={menu}
-        className="mobile-header"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && menuOpen) {
-            setMenuOpen(false);
-            event.currentTarget.querySelector('button')?.focus();
-          }
-        }}
-      >
-        <a
-          href="#home"
-          onClick={() => setMenuOpen(false)}
-          className="logo-link mobile-logo"
-          aria-label="IJENGE home"
-        >
-          <img src="/ijenge-logo.png" alt="IJENGE — Build Better Together" />
-        </a>
-        <button
-          className="menu-toggle"
-          disabled={!ready}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-        >
-          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
-        <nav
-          aria-label="Primary"
-          id="mobile-nav"
-          inert={!menuOpen}
-          className={menuOpen ? 'mobile-nav open' : 'mobile-nav'}
-        >
-          {sections.map(([href, label]) => (
-            <a key={href} onClick={() => setMenuOpen(false)} href={`#${href}`}>
-              {label}
-              <ArrowUpRight aria-hidden="true" size={16} />
-            </a>
-          ))}
-        </nav>
-      </header>
-
+    <div id="home">
+      <LandingHeader ready={ready} />
       <div className="page-content">
         <main id="main-content" tabIndex={-1}>
-          <section className="hero" id="home">
-            <div
-              className="hero-photo"
-              style={{ backgroundImage: `url(${photos.hero})` }}
-              aria-hidden="true"
-            />
-            <div className="hero-shade" />
-            <div className="hero-top">
-              <span className="logo-link header-logo">
-                <img src="/ijenge-logo.png" alt="IJENGE — Build Better Together" />
-              </span>
-              <span className="top-note">BUILD BETTER TOGETHER</span>
-              <a href="#contact" className="top-contact">
-                LET’S TALK <MoveUpRight aria-hidden="true" size={15} />
-              </a>
-              <LandingClock />
-            </div>
-            <div className="hero-copy">
-              <p className="eyebrow">
-                <i /> BUILDING & FINISHING MATERIALS
-              </p>
-              <h1>
-                BUILDING
-                <br />
-                STRONGER
-                <br />
-                <span>FOUNDATIONS</span>
-                <br />
-                <em>FOR TOMORROW.</em>
-              </h1>
-              <div className="hero-bottom">
-                <p>
-                  Paint, ceilings, wall finishes and outdoor turf. Bring us your list and we’ll help you plan
-                  quantities.
-                </p>
-                <div className="hero-actions">
-                  <a className="button button-orange" href="/products">
-                    EXPLORE PRODUCTS <ArrowUpRight aria-hidden="true" size={16} />
-                  </a>
-                  <a className="button button-text" href="#contact">
-                    REQUEST A QUOTE <ArrowRight aria-hidden="true" size={16} />
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div aria-hidden="true" className="hero-index">
-              <span>01</span>
-              <b> / </b>05
-            </div>
-            <div className="hero-vertical" aria-hidden="true">
-              BUILT ON BETTER SUPPLY
-            </div>
-            <a href="#about" className="hero-corner">
-              ABOUT IJENGE <ArrowDownRight aria-hidden="true" size={18} />
-            </a>
-          </section>
+          <LandingHero />
 
           <section className="about section-light" id="about">
             <div className="about-kicker">
@@ -424,7 +287,7 @@ export default function Home() {
           </section>
 
           <section className="quote-section" id="contact" tabIndex={-1}>
-            <div className="quote-image" style={{ backgroundImage: `url(${photos.hero})` }} />
+            <div className="quote-image" style={{ backgroundImage: `url(${photos.finishing})` }} />
             <div className="quote-orange" />
             <div className="quote-heading">
               <span className="eyebrow">
@@ -582,6 +445,6 @@ export default function Home() {
           </div>
         </footer>
       </div>
-    </>
+    </div>
   );
 }

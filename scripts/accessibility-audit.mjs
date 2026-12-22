@@ -96,6 +96,19 @@ try {
     (await focused('.menu-toggle')) && (await toggle.getAttribute('aria-expanded')) === 'false',
     'close menu and restore focus',
   );
+  const search = page.getByRole('button', { name: 'Search materials' });
+  await search.press('Enter');
+  const field = page.getByRole('searchbox');
+  check(await focused('input[type=search]'), 'focus moves to material search');
+  await field.fill('Ruf N Rock');
+  const result = page.getByRole('dialog').getByRole('link');
+  check(await result.getAttribute('href') === '/products/textured-exterior-finishes', 'search by product name');
+  await scan('material search');
+  await field.fill('no-such-material');
+  check(await result.count() === 0, 'unmatched material search');
+  await field.clear();
+  await page.keyboard.press('Escape');
+  check(await focused('.hero-top button'), 'close search and restore focus');
   const project = page.locator('.project-trigger').first();
   await project.press('Space');
   await page.locator('#application-detail-panel:focus').waitFor();

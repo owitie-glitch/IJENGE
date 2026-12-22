@@ -1,7 +1,7 @@
 .clock {
   position: relative;
   container-type: inline-size;
-  width: clamp(10.25rem, 15.5%, 13.5rem);
+  width: clamp(10rem, 11.5vw, 12rem);
   flex-shrink: 0;
   align-self: start;
   aspect-ratio: 1.85;
@@ -109,9 +109,8 @@
   transform: translateX(-50%);
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 45rem) {
   .clock {
-    width: 100%;
-    grid-area: 1 / 2 / 3;
+    width: min(39vw, 10rem);
   }
 }

@@ -51,10 +51,10 @@ async function inspect(pathname, width, height, screenshotName) {
       const panel = time.parentElement;
       const clock = panel.getBoundingClientRect();
       const top = document.querySelector('.hero-top').getBoundingClientRect();
-      const contact = document.querySelector('.top-contact').getBoundingClientRect();
+      const search = document.querySelector('.hero-top button').getBoundingClientRect();
       return clock.width > 0 && clock.height > 0 && clock.bottom <= window.innerHeight &&
         Math.abs(clock.top - top.top) < 2 && Math.abs(clock.right - top.right) < 2 &&
-        clock.left > contact.right && panel.scrollWidth <= panel.clientWidth + 1 &&
+        clock.left > search.right && panel.scrollWidth <= panel.clientWidth + 1 &&
         panel.scrollHeight <= panel.clientHeight + 1;
     });
     if (!clockFits) failures.push(`Clock placement or overflow at ${width}x${height}`);
@@ -66,7 +66,7 @@ async function inspect(pathname, width, height, screenshotName) {
     pageHeight: document.documentElement.scrollHeight,
     failedImages: Array.from(document.images).filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.currentSrc),
     hamburger: (() => { const item = document.querySelector('.menu-toggle'); if (!item) return null; const rect = item.getBoundingClientRect(); return { width: Math.round(rect.width), height: Math.round(rect.height), display: getComputedStyle(item).display }; })(),
-    railDisplay: getComputedStyle(document.querySelector('.rail') || document.body).display,
+    desktopNavDisplay: getComputedStyle(document.querySelector('#home nav') || document.body).display,
     categoryColumns: document.querySelector('#catalog-range') ? getComputedStyle(document.querySelector('#catalog-range')).gridTemplateColumns : null,
     productActionCount: document.querySelectorAll('.product-actions a').length,
     smallTouchTargets: window.innerWidth <= 1023 ? Array.from(document.querySelectorAll('a,button,input,textarea,select,[role="button"]')).filter((item) => { const rect = item.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44); }).map((item) => ({ label: (item.getAttribute('aria-label') || item.textContent || item.name || '').trim().replace(/\s+/g, ' ').slice(0, 32), width: Math.round(item.getBoundingClientRect().width), height: Math.round(item.getBoundingClientRect().height) })).slice(0, 15) : [],
