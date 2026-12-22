@@ -37,7 +37,7 @@ export default async function ProductCategoriesPage({ searchParams }: Props) {
             <Link href="/">Home</Link><span aria-hidden="true">/</span>
             <span aria-current="page">Products</span>
           </nav>
-          <h1 className={styles.title}>Materials catalog</h1>
+          <h1 className={styles.title}>Materials <span>catalog</span></h1>
           <CatalogRange range={params.range} page={Number(params.page)} />
         </main>
         <footer className={styles.footer}>

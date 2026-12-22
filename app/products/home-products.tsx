@@ -16,7 +16,7 @@ export function HomeProducts({ onQuote }: { onQuote: (name: string) => void }) {
           <span>02 / Products</span>
           <Link href="/products">View full catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <h2 className={styles.title} id="products-title">Materials catalog</h2>
+        <h2 className={styles.title} id="products-title">Materials <span>catalog</span></h2>
         <CatalogRange {...selection} onSelect={(range, page) => setSelection({ range, page })} onQuote={onQuote} />
       </div>
     </section>
