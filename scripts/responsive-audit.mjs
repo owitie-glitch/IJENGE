@@ -4,7 +4,9 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const origin = process.env.AUDIT_ORIGIN || 'http://localhost:3000';
-const chromePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const chromePath = process.env.CHROME_PATH || (process.platform === 'darwin'
+  ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+  : process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined);
 const output = path.join(os.tmpdir(), 'ijenge-responsive-review');
 const viewports = [
   [320, 568], [375, 667], [390, 844], [430, 932], [768, 1024],
@@ -30,6 +32,8 @@ page.on('response', (response) => { if (response.status() >= 400) failures.push(
 async function inspect(pathname, width, height, screenshotName) {
   await page.setViewportSize({ width, height });
   const response = await page.goto(`${origin}${pathname}`, { waitUntil: 'domcontentloaded' });
+  if (pathname === '/') await page.locator('.hero-top time[datetime]').waitFor({ state: 'attached' });
+  if (pathname.startsWith('/book-a-call')) await page.locator('input[name="date"][min]:not([min=""])').waitFor();
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
       window.scrollTo({ top: y, behavior: 'instant' });
@@ -42,6 +46,19 @@ async function inspect(pathname, width, height, screenshotName) {
     ]);
     await document.fonts.ready;
   });
+  if (pathname === '/') {
+    const clockFits = await page.locator('.hero-top time').evaluate((time) => {
+      const panel = time.parentElement;
+      const clock = panel.getBoundingClientRect();
+      const top = document.querySelector('.hero-top').getBoundingClientRect();
+      const contact = document.querySelector('.top-contact').getBoundingClientRect();
+      return clock.width > 0 && clock.height > 0 && clock.bottom <= window.innerHeight &&
+        Math.abs(clock.top - top.top) < 2 && Math.abs(clock.right - top.right) < 2 &&
+        clock.left > contact.right && panel.scrollWidth <= panel.clientWidth + 1 &&
+        panel.scrollHeight <= panel.clientHeight + 1;
+    });
+    if (!clockFits) failures.push(`Clock placement or overflow at ${width}x${height}`);
+  }
   const state = await page.evaluate(() => ({
     viewport: window.innerWidth,
     documentWidth: document.documentElement.scrollWidth,
@@ -54,19 +71,20 @@ async function inspect(pathname, width, height, screenshotName) {
     productActionCount: document.querySelectorAll('.product-actions a').length,
     smallTouchTargets: window.innerWidth <= 1023 ? Array.from(document.querySelectorAll('a,button,input,textarea,select,[role="button"]')).filter((item) => { const rect = item.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44); }).map((item) => ({ label: (item.getAttribute('aria-label') || item.textContent || item.name || '').trim().replace(/\s+/g, ' ').slice(0, 32), width: Math.round(item.getBoundingClientRect().width), height: Math.round(item.getBoundingClientRect().height) })).slice(0, 15) : [],
   }));
-  await page.screenshot({ path: path.join(output, screenshotName), fullPage: true, animations: 'disabled' });
+  // Avoid changing inline styles on form controls while React is hydrating.
+  await page.screenshot({ path: path.join(output, screenshotName), fullPage: true, animations: 'disabled', caret: 'initial' });
   return { route: pathname, viewport: `${width}x${height}`, status: response?.status(), ...state };
 }
 
 const results = [];
 for (const [width, height] of viewports) results.push(await inspect('/', width, height, `home-${width}x${height}.png`));
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
-  for (const route of [...categoryPaths, '/book-a-call?product=Surface%20Water%20Pump']) results.push(await inspect(route, width, height, `${route.split('?')[0].split('/').at(-1)}-${width}x${height}.png`));
+  for (const route of ['/products', ...categoryPaths, '/book-a-call?product=Surface%20Water%20Pump']) results.push(await inspect(route, width, height, `${route.split('?')[0].split('/').at(-1)}-${width}x${height}.png`));
 }
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(origin, { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(500);
+await page.locator('.menu-toggle:enabled').waitFor();
 const menu = page.getByRole('button', { name: 'Open menu' });
 if (await menu.isVisible()) {
   await menu.click();
@@ -96,6 +114,7 @@ await page.goto(`${origin}/book-a-call?product=Surface%20Water%20Pump`, { waitUn
 if (await page.locator('input[name="product"]').inputValue() !== 'Surface Water Pump') failures.push('book-a-call route did not prefill the product');
 const callDate = page.locator('input[name="date"]');
 if (await callDate.getAttribute('type') !== 'date') failures.push('book-a-call date picker is missing');
+await page.locator('input[name="date"][min]:not([min=""])').waitFor({ timeout: 5000 });
 const earliestCallDate = await callDate.getAttribute('min');
 if (!earliestCallDate) failures.push('book-a-call date picker allows dates before today');
 for (const [name, value] of [['name', 'Test Customer'], ['phone', '+254700000000'], ['date', earliestCallDate || '']]) await page.locator(`input[name="${name}"]`).fill(value);
@@ -107,6 +126,7 @@ if (!callMessage.includes('Surface Water Pump') || !callMessage.includes('Test C
 await page.goto(origin, { waitUntil: 'domcontentloaded' });
 const residentialToggle = page.locator('.project-trigger').first();
 await residentialToggle.click();
+await page.locator('#application-detail-panel').waitFor({ timeout: 5000 });
 if (await residentialToggle.getAttribute('aria-expanded') !== 'true') failures.push('industry card did not expose expanded state');
 if (!(await page.locator('#application-detail-panel').getByText(/Hada gypsum boards/i).count())) failures.push('industry detail panel did not show residential material details');
 await page.locator('#application-detail-panel').getByRole('link', { name: /Discuss your project/i }).click();
@@ -117,13 +137,22 @@ if (!(await page.locator('a[href="tel:+254711338518"]').count())) failures.push(
 if (!(await page.locator('a[href="mailto:Ijengekenya@gmail.com"]').count())) failures.push('company email link is missing or incorrect');
 if (!(await page.locator('a[href="https://wa.me/254711338518"]').count())) failures.push('WhatsApp link is missing or incorrect');
 const quoteForm = page.locator('#contact form');
+await quoteForm.locator('button[type="submit"]:enabled').waitFor();
 if (!(await quoteForm.evaluate((form) => !form.checkValidity()))) failures.push('quote form allows empty required fields');
 for (const [name, value] of [['name', 'Test Customer'], ['phone', '+254700000000'], ['email', 'test@example.com'], ['materials', 'Cement'], ['location', 'Nairobi']]) {
   await quoteForm.locator(`[name="${name}"]`).fill(value);
 }
 if (!(await quoteForm.evaluate((form) => form.checkValidity()))) failures.push('quote form rejects valid required fields');
-await quoteForm.getByRole('button', { name: /Request my quote/i }).click();
-await page.getByText(/not connected to a quote service yet/i).waitFor({ timeout: 3000 }).catch(() => failures.push('quote form feedback did not explain the missing backend integration'));
+await quoteForm.getByRole('button', { name: /Prepare quote request/i }).click();
+const draft = quoteForm.getByRole('link', { name: /Open quote in WhatsApp/i });
+const quoteUrl = new URL(await draft.getAttribute('href', { timeout: 5000 }).catch(() => 'about:blank'));
+const quoteMessage = quoteUrl.searchParams.get('text') || '';
+if (quoteUrl.origin !== 'https://wa.me' || quoteUrl.pathname !== '/254711338518' ||
+    !['Test Customer', '+254700000000', 'test@example.com', 'Cement', 'Nairobi'].every(value => quoteMessage.includes(value))) {
+  failures.push('quote draft is missing required details or has an incorrect recipient');
+}
+await quoteForm.locator('[name="quantity"]').fill('4');
+if (await draft.count()) failures.push('editing the quote form left an outdated WhatsApp draft');
 const whatsapp = await page.locator('.form-submit .whatsapp-link').getAttribute('href');
 if (!whatsapp?.startsWith('https://wa.me/')) failures.push('WhatsApp action does not have a wa.me destination');
 

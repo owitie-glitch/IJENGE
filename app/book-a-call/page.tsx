@@ -14,18 +14,43 @@ export default async function BookACallPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const product = Array.isArray(params.product) ? params.product[0] : params.product;
 
-  return <main className="catalog-page">
-    <CatalogHeader />
-    <section className="catalog-intro booking-intro">
-      <span className="eyebrow"><i/> IJENGE / CALL BACK</span>
-      <h1>LET’S TALK<br/><span>YOUR BUILD.</span></h1>
-      <p>Choose a preferred day and tell us what you’d like to discuss. We’ll confirm a suitable call time with you.</p>
-      <span className="catalog-intro-index">PREFERRED DAY / CONFIRMATION BY WHATSAPP</span>
-    </section>
-    <section className="call-booking-section" aria-label="Book a call form">
-      <div className="call-booking-heading"><span className="eyebrow"><i/> REQUEST A CALL</span><h2>WHEN WORKS<br/><span>FOR YOU?</span></h2><p>Your date is a preference. IJENGE will confirm the call time with you on WhatsApp.</p><a href="/products">BACK TO PRODUCTS <ArrowRight size={15}/></a></div>
-      <CallBookingForm product={product ?? ''}/>
-    </section>
-    <CatalogFooter />
-  </main>;
+  return (
+    <div className="catalog-page">
+      <CatalogHeader />
+      <main id="main-content" tabIndex={-1}>
+        <section className="catalog-intro booking-intro">
+          <span className="eyebrow">
+            <i /> IJENGE / CALL BACK
+          </span>
+          <h1>
+            BOOK A<br />
+            <span>CALL.</span>
+          </h1>
+          <p>
+            Choose a preferred day and tell us what you’d like to discuss. We’ll confirm a suitable call time
+            with you.
+          </p>
+          <span className="catalog-intro-index">CONFIRMATION BY WHATSAPP</span>
+        </section>
+        <section className="call-booking-section" aria-label="Book a call form">
+          <div className="call-booking-heading">
+            <span className="eyebrow">
+              <i /> REQUEST A CALL
+            </span>
+            <h2>
+              WHEN WORKS
+              <br />
+              <span>FOR YOU?</span>
+            </h2>
+            <p>Your date is a preference. IJENGE will confirm the call time with you on WhatsApp.</p>
+            <a href="/products">
+              BACK TO PRODUCTS <ArrowRight aria-hidden="true" size={15} />
+            </a>
+          </div>
+          <CallBookingForm product={product ?? ''} />
+        </section>
+      </main>
+      <CatalogFooter />
+    </div>
+  );
 }

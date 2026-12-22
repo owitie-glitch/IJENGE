@@ -1,0 +1,117 @@
+.clock {
+  position: relative;
+  container-type: inline-size;
+  width: clamp(10.25rem, 15.5%, 13.5rem);
+  flex-shrink: 0;
+  align-self: start;
+  aspect-ratio: 1.85;
+  border-radius: clamp(.625rem, 1vw, .9375rem);
+  color: white;
+  background:
+    radial-gradient(ellipse at 5% -30%, #ffffff45, transparent 60%),
+    radial-gradient(ellipse at 100% 125%, #ffffff30, transparent 50%),
+    linear-gradient(135deg, #ffffff0f, transparent 55%),
+    #10111699;
+  box-shadow:
+    inset 0 1px 2px #ffffff80,
+    inset 0 -2px 4px #ffffff30,
+    inset 0 0 14px #ffffff18,
+    0 12px 32px #0005;
+  text-shadow: 0 1px 4px #0009;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .clock {
+    background-color: #10111655;
+    -webkit-backdrop-filter: blur(7px) saturate(155%);
+    backdrop-filter: blur(7px) saturate(155%);
+  }
+}
+
+@supports (mask-composite: exclude) {
+  .clock::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #ffffffed, #ffffff26 32%, #ffffff70 55%, #ffffff1f 72%, #ffffffdb);
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+.face {
+  position: relative;
+  display: grid;
+  align-content: center;
+  font-size: 1rem;
+  font-size: 10cqw;
+  padding-top: .7em;
+  height: 100%;
+  text-align: center;
+}
+
+.caption {
+  position: absolute;
+  inset: 7% 5% auto;
+  display: flex;
+  justify-content: space-between;
+  font: 500 clamp(.5rem, .55em, .625rem)/1 var(--mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.caption > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: .6em;
+  height: .6em;
+  margin-right: .65em;
+  background: var(--orange);
+}
+
+.zone { display: none; }
+
+@container (min-width: 10rem) {
+  .zone { display: inline; }
+}
+
+.month {
+  min-height: 1em;
+  font: 900 1.2em/1 'Big Shoulders Stencil Display', var(--display);
+  text-transform: uppercase;
+}
+
+.digits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 2% 6% 0;
+  font: 800 1.4em/.95 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.digits span {
+  display: block;
+  font: 400 max(.5rem, .42em)/1.15 Norican, cursive;
+}
+
+.digits > div {
+  position: relative;
+}
+
+.digits > div + div::before {
+  content: ':';
+  position: absolute;
+  bottom: .07em;
+  left: 0;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 40rem) {
+  .clock {
+    width: 100%;
+    grid-area: 1 / 2 / 3;
+  }
+}

@@ -24,14 +24,62 @@ export default async function ProductCategoryPage({ params }: PageProps) {
   if (!category) notFound();
   const categoryProducts = getCategoryProducts(category);
 
-  return <main className="catalog-page">
-    <CatalogHeader/>
-    <section className="category-detail-hero">
-      <div className="category-detail-copy"><BackLink/><span className="eyebrow"><i/> CATEGORY / {String(categories.indexOf(category) + 1).padStart(2, '0')}</span><h1>{category.name}</h1><p>{category.description}</p><span className="category-detail-count">{String(categoryProducts.length).padStart(2, '0')} PRODUCTS LISTED</span></div>
-      <div className="category-detail-image"><Image src={category.image} alt={category.name} fill sizes="(max-width: 700px) 90vw, 44vw" priority/></div>
-    </section>
-    <section className="category-products"><div className="category-products-heading"><span className="eyebrow"><i/> AVAILABLE RANGE</span><h2>PRODUCTS IN<br/><span>THIS CATEGORY.</span></h2><a href="/#contact">ASK US ABOUT AVAILABILITY <ArrowRight size={15}/></a></div><div className="catalog-product-grid">{categoryProducts.map((product, index)=><ProductCard key={product.slug} product={product} categoryName={category.name} categorySlug={category.slug} index={index}/>)}</div></section>
-    <CategoryGallery category={category}/>
-    <CatalogFooter/>
-  </main>;
+  return (
+    <div className="catalog-page">
+      <CatalogHeader />
+      <main id="main-content" tabIndex={-1}>
+        <section className="category-detail-hero">
+          <div className="category-detail-copy">
+            <BackLink />
+            <span className="eyebrow">
+              <i /> CATEGORY / {String(categories.indexOf(category) + 1).padStart(2, '0')}
+            </span>
+            <h1>{category.name}</h1>
+            <p>{category.description}</p>
+            <span className="category-detail-count">
+              {String(categoryProducts.length).padStart(2, '0')}{' '}
+              {categoryProducts.length === 1 ? 'PRODUCT' : 'PRODUCTS'} LISTED
+            </span>
+          </div>
+          <div className="category-detail-image">
+            <Image
+              src={category.image}
+              alt={category.name}
+              fill
+              sizes="(max-width: 700px) 90vw, 44vw"
+              priority
+            />
+          </div>
+        </section>
+        <section className="category-products">
+          <div className="category-products-heading">
+            <span className="eyebrow">
+              <i /> AVAILABLE RANGE
+            </span>
+            <h2>
+              PRODUCTS IN
+              <br />
+              <span>THIS CATEGORY.</span>
+            </h2>
+            <a href="/#contact">
+              ASK US ABOUT AVAILABILITY <ArrowRight aria-hidden="true" size={15} />
+            </a>
+          </div>
+          <div className="catalog-product-grid">
+            {categoryProducts.map((product, index) => (
+              <ProductCard
+                key={product.slug}
+                product={product}
+                categoryName={category.name}
+                categorySlug={category.slug}
+                index={index}
+              />
+            ))}
+          </div>
+        </section>
+        <CategoryGallery category={category} />
+      </main>
+      <CatalogFooter />
+    </div>
+  );
 }
