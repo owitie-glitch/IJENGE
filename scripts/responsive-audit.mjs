@@ -96,6 +96,20 @@ if (await menu.isVisible()) {
     if (new URL(page.url()).hash !== '#products') failures.push('Products navigation did not reach the product section');
   }
 }
+await page.goto(`${origin}/products`, { waitUntil: 'domcontentloaded' });
+const cards = page.locator('#catalog-range article');
+if (await cards.count() !== 6) failures.push('expected six cards on the first catalog page');
+await page.getByRole('link', { name: 'Page 2', exact: true }).click();
+await page.waitForURL('**/products?page=2#catalog-range');
+await page.getByRole('navigation', { name: 'Filter products' }).getByText('Water pumps').click();
+await page.waitForURL('**/products?range=water-pumps');
+if (await cards.count() !== 1) failures.push('water pump filter did not reset the catalog page');
+await cards.getByRole('button', { name: /Surface Water Pump/ }).click();
+const preview = page.getByRole('dialog', { name: 'Surface Water Pump' });
+await preview.waitFor({ timeout: 5000 });
+if (await preview.locator('.product-actions a').count() !== 3) failures.push('missing product preview actions');
+await page.keyboard.press('Escape');
+await preview.waitFor({ state: 'hidden' });
 await page.goto(`${origin}/products/interior-emulsions`, { waitUntil: 'domcontentloaded' });
 if (!(await page.getByRole('heading', { name: 'Interior Emulsions' }).isVisible())) failures.push('category page heading missing');
 await page.goto(`${origin}/products/water-pumps`, { waitUntil: 'domcontentloaded' });

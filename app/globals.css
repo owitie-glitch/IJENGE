@@ -46,16 +46,16 @@ main:focus { outline: none; }
   display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .75rem;
   font: var(--label); letter-spacing: .045em;
 }
-.button, .call-booking-submit, .call-booking-whatsapp, .catalog-poster-cta {
+.button, .call-booking-submit, .call-booking-whatsapp {
   padding: .875rem 1.25rem; min-height: 3.125rem; clip-path: var(--cut);
   display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem;
   font: 500 .8125rem/1.4 var(--mono); letter-spacing: .035em;
 }
-.button:focus-visible, .call-booking-submit:focus-visible, .call-booking-whatsapp:focus-visible, .catalog-poster-cta:focus-visible {
+.button:focus-visible, .call-booking-submit:focus-visible, .call-booking-whatsapp:focus-visible {
   outline: 3px solid currentColor; outline-offset: -6px;
 }
-.button-orange, .call-booking-submit, .call-booking-whatsapp, .catalog-poster-cta { background: var(--orange); color: #101113; }
-.button-orange:hover, .call-booking-submit:hover, .call-booking-whatsapp:hover, .catalog-poster-cta:hover { background: #ffb579; color: #101113; }
+.button-orange, .call-booking-submit, .call-booking-whatsapp { background: var(--orange); color: #101113; }
+.button-orange:hover, .call-booking-submit:hover, .call-booking-whatsapp:hover { background: #ffb579; color: #101113; }
 .button-dark { background: var(--ink); color: white; }
 .button-text { clip-path: none; padding-inline: 0; min-height: 2.75rem; }
 .button-text svg, .button-dark svg, .text-link svg, .whatsapp-link svg, .hero-corner svg, .top-contact svg, .back-top svg { color: var(--orange); }
