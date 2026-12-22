@@ -11,7 +11,7 @@ import { company } from './company';
 import { LandingClock } from './landing-clock';
 
 const photos = {
-  hero: '/landing/a72421dc246f260ed0aee78e3a35f0dd.jpg',
+  hero: '/landing/finishing-materials.webp',
   worker: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1100&q=85',
   site: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1800&q=85',
 };
