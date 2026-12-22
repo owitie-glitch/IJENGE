@@ -11,8 +11,8 @@ import { LandingHeader, LandingHero } from './landing-hero';
 
 const photos = {
   finishing: '/landing/finishing-materials.webp',
-  worker: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1100&q=85',
-  site: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1800&q=85',
+  worker: '/landing/photo-1503387762-592deb58ef4e.webp',
+  site: '/landing/photo-1541888946425-d81bb19240f5.webp',
 };
 
 const benefits = [
@@ -30,7 +30,7 @@ const projects = [
     text: 'From a first foundation to an entire neighbourhood.',
     details:
       'For new builds and renovations, ask about paint, wall filler, Hada gypsum boards, framing, cornices, brushes and turf grass.',
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1300&q=85',
+    image: '/landing/photo-1600607687939-ce8a6c25118c.webp',
   },
   {
     no: '02',
@@ -38,7 +38,7 @@ const projects = [
     text: 'Materials for places where business moves forward.',
     details:
       'For offices, shops and shared spaces, explore gypsum boards, studs and channels, cornices, paints and brushes. Share your quantities to get a tailored quote.',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1300&q=85',
+    image: '/landing/photo-1486406146926-c627a92ad1ab.webp',
   },
   {
     no: '03',
@@ -46,7 +46,7 @@ const projects = [
     text: 'The connections that keep communities moving.',
     details:
       'Tell us the project scope or send a bill of quantities. We can check relevant listed materials such as water pumps, roofing sheets and finishing supplies.',
-    image: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1300&q=85',
+    image: '/landing/photo-1519501025264-65ba15a82390.webp',
   },
   {
     no: '04',

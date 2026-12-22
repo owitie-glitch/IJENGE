@@ -28,6 +28,10 @@
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .clock { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 @supports (mask-composite: exclude) {
   .clock::before {
     content: '';

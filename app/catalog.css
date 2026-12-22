@@ -1,6 +1,6 @@
 .catalog-header, .catalog-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--gutter);
-  background: #0b0c0d; border-bottom: 1px solid var(--line);
+  background: linear-gradient(115deg, #ffffff0c, transparent 60%, #ff9b4812), #0b0c0d; border-bottom: 1px solid var(--line);
 }
 .catalog-logo { display: flex; align-items: center; min-height: 2.75rem; width: 10rem; }
 .catalog-header nav a { min-width: 2.75rem; justify-content: center; }
@@ -17,24 +17,42 @@
 .category-products-heading { display: flex; align-items: end; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2.75rem; }
 .category-products-heading h2 { font-size: clamp(2.75rem, 5.25vw, 5.75rem); }
 .catalog-product-grid, .catalog-range-gallery-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2rem 1.5rem; }
-.catalog-product { display: flex; flex-direction: column; background: var(--panel); border-bottom: 2px solid var(--orange); }
+.catalog-product {
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-sheen), var(--glass-tint);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  padding: .75rem;
+}
+.category-products, .call-booking-section {
+  background: radial-gradient(ellipse at 88% 60%, #ff9b481c, transparent 58%);
+}
 .catalog-product-image { aspect-ratio: 1.2; }
 .catalog-product-image img { padding: 1.5rem; }
-.catalog-product-copy { display: flex; flex: 1; flex-direction: column; padding: 1.25rem; }
+.catalog-product-copy { display: flex; flex: 1; flex-direction: column; padding: .9rem .5rem .5rem; }
 .catalog-product-topline { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem; text-transform: uppercase; font: var(--label); color: var(--muted); }
 .catalog-product-topline a { color: var(--orange); display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .25rem; }
 .catalog-product h3 { margin-top: .6rem; }
 .catalog-product-copy p { font-size: .9375rem; }
 .catalog-product-note { margin-block: 1rem 1.5rem; }
 .product-actions { display: grid; margin-top: auto; gap: .5rem; grid-template-columns: repeat(auto-fit,minmax(min(8.25rem,100%),1fr)); }
-.product-actions a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 2.875rem; padding: .6rem .875rem; font: var(--label); border: 1px solid #777d82; }
+.product-actions a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 2.875rem; padding: .6rem .875rem; font: var(--label); border: 1px solid #777d82; border-radius: 2rem; background: #ffffff08; }
 .product-actions svg { color: var(--orange); }
 .product-actions a:hover { border-color: var(--orange); }
-.product-actions .product-action-quote { grid-column: 1/-1; color: var(--black); background: var(--orange); border-color: var(--orange); }
+.product-actions .product-action-quote { grid-column: 1/-1; color: var(--black); background: var(--glass-amber); box-shadow: var(--amber-shadow); border-color: transparent; }
 .product-actions .product-action-quote:hover { color: var(--black); background: #ffb579; }
 .product-action-quote svg { color: inherit; }
 .category-detail-hero, .call-booking-section { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 5vw; }
-.category-detail-hero { background: var(--panel); padding: 3.5rem var(--gutter); }
+.category-detail-hero, .booking-intro {
+  background: radial-gradient(ellipse at 85% 20%, #ff9b4821, transparent 56%), var(--panel);
+  padding: clamp(2rem, 5vw, 4rem) var(--gutter);
+}
+.booking-intro { display: grid; gap: 1.2rem; }
+.booking-intro h1 { font-size: clamp(3rem, 6.1vw, 6.5rem); }
+.booking-intro p { max-width: 50ch; }
+.catalog-intro-index { color: var(--orange); font: var(--label); }
+.category-detail-image, .catalog-range-gallery-image { box-shadow: 0 0 0 .5rem #ffffff29, 0 0 0 calc(.5rem + 1px) #ffffff61, 0 16px 48px #0003; }
 .catalog-back { margin-bottom: 1.5rem; }
 .category-detail-copy h1 { font-size: clamp(3rem,6.1vw,6.5rem); margin-block: 1.25rem; }
 .category-detail-count, .catalog-range-gallery figcaption { display: block; margin-top: 1rem; color: var(--muted); font: var(--label); }

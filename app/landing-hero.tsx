@@ -137,7 +137,7 @@ export function LandingHero() {
         </a>
         <div className={styles.intro}>
           <h1>Built<br />for<br />real<br />work</h1>
-          <a className={styles.catalog} href="/products">Open catalog</a>
+          <a className={styles.catalog} href="/products">Open catalog <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <div className={styles.callout}>
           <h2>Building &amp;<br /> finishing<br /> materials</h2>
