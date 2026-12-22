@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Layers, Menu, Search, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Layers, Menu, Phone, Search, X } from 'lucide-react';
 import { categories, getCategoryProducts } from './catalog';
 import { LandingClock } from './landing-clock';
 import styles from './landing-hero.module.css';
@@ -137,7 +137,14 @@ export function LandingHero() {
         </a>
         <div className={styles.intro}>
           <h1>Built<br />for<br />real<br />work</h1>
-          <a className={styles.catalog} href="/products">Open catalog <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <div className={styles.actions}>
+            <a className={styles.catalog} href="/products">
+              Open catalog <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a className={styles.bookCall} href="/book-a-call">
+              Book a call <Phone size={16} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <div className={styles.callout}>
           <h2>Building &amp;<br /> finishing<br /> materials</h2>

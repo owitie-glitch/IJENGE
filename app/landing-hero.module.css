@@ -50,7 +50,7 @@
 }
 .brand img { width: 63%; height: auto; object-fit: contain; }
 
-.nav, .tools, .search, .catalog, .callout a, .searchField, .results a {
+.nav, .tools, .search, .actions a, .callout a, .searchField, .results a {
   display: flex;
   align-items: center;
 }
@@ -178,11 +178,13 @@
   color: transparent;
   padding: .04em .05em .08em 0;
 }
-.catalog {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.5rem, 1vw, 1.25rem);
+}
+.actions a {
   justify-content: center;
-  background: var(--glass-amber);
-  box-shadow: var(--amber-shadow);
-  color: var(--black);
   border-radius: 3rem;
   gap: 1em;
   padding: 1em 1.65em;
@@ -190,7 +192,20 @@
   font-size: clamp(.875rem, 1.05vw, 1.25rem);
   font-weight: 750;
 }
+.catalog {
+  background: var(--glass-amber);
+  box-shadow: var(--amber-shadow);
+  color: var(--black);
+}
 .catalog:hover { color: var(--black); background: #ffb579; }
+.bookCall {
+  background: var(--glass-sheen), var(--glass-tint);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.bookCall svg { color: var(--orange); }
+.bookCall:hover { background-color: var(--glass-deep); }
 
 .callout {
   position: relative;
@@ -364,7 +379,7 @@
   .tools { margin: 0; }
   .search { width: 10rem; }
   .stage { grid-template-columns: 5% 17% 24% 26% 23% 5%; }
-  .intro { grid-column: 2 / 4; }
+  .intro { grid-column: 2 / 5; }
   .intro h1 { font-size: 9vw; }
   .portrait { left: 51%; }
   .stone { height: 52%; }
@@ -391,7 +406,7 @@
   }
   .intro { padding-top: 10vw; gap: 7vw; padding-bottom: 6vw; }
   .intro h1 { font-size: 15vw; }
-  .catalog { padding: .9rem 1.1rem; gap: .6rem; }
+  .actions a { padding: .9rem clamp(.65rem, 5vw - .3rem, 1.1rem); gap: .55rem; }
   .portrait {
     top: 1vw;
     left: 76%;
