@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Menu, MoveUpRight, X } from 'lucide-react';
 import { categories } from './catalog';
-import { ProductActions } from './catalog-ui';
+import { HomeProducts } from './products/home-products';
 import { RequestDraft } from './request-draft';
 import { FormField, validateRequest } from './form-field';
 import { company } from './company';
@@ -23,72 +22,6 @@ const benefits = [
   'Studs and channels for framing',
   'PU and fibre cornices',
   'Paint, brushes, wall filler and turf',
-];
-const homepageProducts = [
-  {
-    id: '01',
-    name: 'Skimful Wall Skim Filler',
-    note: 'WALL PREP · 25 KG',
-    image: '/products/skimful-wall-skim-filler.png',
-    shape: 'cat-a',
-    category: 'wall-preparation',
-  },
-  {
-    id: '02',
-    name: 'Brilliant White Enamel',
-    note: 'SUPER GLOSS · 4 L',
-    image: '/products/brilliant-white-enamel.png',
-    shape: 'cat-b',
-    category: 'enamel-finishes',
-  },
-  {
-    id: '03',
-    name: 'Covermaxx Emulsion',
-    note: 'TRADE EMULSION · 4 L',
-    image: '/products/covermaxx-emulsion.png',
-    shape: 'cat-c',
-    category: 'interior-emulsions',
-  },
-  {
-    id: '04',
-    name: 'Economy Plus Emulsion',
-    note: 'ECONOMY EMULSION · 4 L',
-    image: '/products/economy-plus-emulsion.png',
-    shape: 'cat-d',
-    category: 'interior-emulsions',
-  },
-  {
-    id: '05',
-    name: 'Epoxy & Hardener',
-    note: '2 PACK EPOXY · 1 L',
-    image: '/products/epoxy-hardener.png',
-    shape: 'cat-e',
-    category: 'epoxy-coatings',
-  },
-  {
-    id: '06',
-    name: 'Fast Dry Autopaint',
-    note: 'AUTOMOTIVE FINISH · 4 L',
-    image: '/products/fast-dry-autopaint.png',
-    shape: 'cat-f',
-    category: 'automotive-paints',
-  },
-  {
-    id: '07',
-    name: 'Ruf N Rock',
-    note: 'TEXTURED EXTERIOR · 30 KG',
-    image: '/products/ruf-n-rock-textured-exterior.png',
-    shape: 'cat-g',
-    category: 'textured-exterior-finishes',
-  },
-  {
-    id: '08',
-    name: 'Vinyl Silk',
-    note: 'WASHABLE WALL FINISH · 20 L',
-    image: '/products/vinyl-silk-20l.png',
-    shape: 'cat-h',
-    category: 'interior-emulsions',
-  },
 ];
 const projects = [
   {
@@ -369,60 +302,10 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="products section-dark" id="products">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">
-                  <i /> 02 / PAINTS & FINISHES
-                </span>
-                <h2>
-                  A BETTER FINISH
-                  <br />
-                  <span>STARTS HERE.</span>
-                </h2>
-              </div>
-              <div className="section-intro">
-                <p>
-                  Explore our Lush Coat range, from wall preparation and everyday emulsion to specialist
-                  protective finishes.
-                </p>
-                <a className="text-link" href="/products">
-                  VIEW ALL PRODUCTS <ArrowRight aria-hidden="true" size={17} />
-                </a>
-              </div>
-            </div>
-            <div className="category-grid">
-              {homepageProducts.map((item) => (
-                <article className={`category ${item.shape}`} key={item.id}>
-                  <a className="category-main" href={`/products/${item.category}`}>
-                    <div className="category-image">
-                      <Image
-                        src={item.image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 540px) 90vw, (max-width: 700px) 46vw, (max-width: 1050px) 28vw, 20vw"
-                      />
-                      <span aria-hidden="true" className="category-no">
-                        {item.id} / 08
-                      </span>
-                      <span className="circle-arrow">
-                        <ArrowUpRight aria-hidden="true" size={20} />
-                      </span>
-                    </div>
-                    <div className="category-copy">
-                      <h3>{item.name}</h3>
-                      <span>{item.note}</span>
-                    </div>
-                  </a>
-                  <ProductActions productName={item.name} />
-                </article>
-              ))}
-            </div>
-            <div className="products-foot">
-              <span>LUSH COAT PAINTS & FINISHES.</span>
-              <span>WALL PREP TO FINAL COAT.</span>
-            </div>
-          </section>
+          <HomeProducts onQuote={productName => {
+            setMaterials(productName);
+            setQuoteLink('');
+          }} />
 
           <section className="strength section-light">
             <div className="strength-head">

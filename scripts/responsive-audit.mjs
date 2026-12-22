@@ -67,7 +67,7 @@ async function inspect(pathname, width, height, screenshotName) {
     failedImages: Array.from(document.images).filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.currentSrc),
     hamburger: (() => { const item = document.querySelector('.menu-toggle'); if (!item) return null; const rect = item.getBoundingClientRect(); return { width: Math.round(rect.width), height: Math.round(rect.height), display: getComputedStyle(item).display }; })(),
     railDisplay: getComputedStyle(document.querySelector('.rail') || document.body).display,
-    categoryColumns: document.querySelector('.category-grid') ? getComputedStyle(document.querySelector('.category-grid')).gridTemplateColumns : null,
+    categoryColumns: document.querySelector('#catalog-range') ? getComputedStyle(document.querySelector('#catalog-range')).gridTemplateColumns : null,
     productActionCount: document.querySelectorAll('.product-actions a').length,
     smallTouchTargets: window.innerWidth <= 1023 ? Array.from(document.querySelectorAll('a,button,input,textarea,select,[role="button"]')).filter((item) => { const rect = item.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44); }).map((item) => ({ label: (item.getAttribute('aria-label') || item.textContent || item.name || '').trim().replace(/\s+/g, ' ').slice(0, 32), width: Math.round(item.getBoundingClientRect().width), height: Math.round(item.getBoundingClientRect().height) })).slice(0, 15) : [],
   }));
@@ -96,6 +96,24 @@ if (await menu.isVisible()) {
     if (new URL(page.url()).hash !== '#products') failures.push('Products navigation did not reach the product section');
   }
 }
+const homeProducts = page.locator('#products');
+if (await homeProducts.locator('article').count() !== 6) failures.push('expected six cards in the homepage catalog');
+await homeProducts.getByRole('button', { name: 'Page 2' }).click();
+await homeProducts.getByRole('button', { name: /Fast Dry Autopaint/ }).waitFor();
+await homeProducts.getByRole('button', { name: 'Water pumps', exact: true }).click();
+if (await homeProducts.locator('article').count() !== 1 || new URL(page.url()).hash !== '#products') {
+  failures.push('homepage filter did not show water pumps in place');
+}
+await homeProducts.getByRole('button', { name: /Surface Water Pump/ }).click();
+const homePreview = homeProducts.getByRole('dialog');
+for (const action of ['quote', 'whatsapp', 'call']) {
+  if (!(await homePreview.locator(`.product-action-${action}`).isVisible())) failures.push(`missing homepage ${action} action`);
+}
+await homePreview.locator('.product-action-quote').click();
+await page.waitForURL('**/#contact');
+if (await page.locator('[name="materials"]').inputValue() !== 'Surface Water Pump') {
+  failures.push('homepage quote did not prefill the selected product');
+}
 await page.goto(`${origin}/products`, { waitUntil: 'domcontentloaded' });
 const cards = page.locator('#catalog-range article');
 if (await cards.count() !== 6) failures.push('expected six cards on the first catalog page');
@@ -122,8 +140,6 @@ const whatsappMessage = whatsappDestination.searchParams.get('text') || '';
 if (!whatsappMessage.includes('Surface Water Pump') || !whatsappMessage.includes('current price and availability')) failures.push('product WhatsApp message is missing product or enquiry details');
 await productQuote.click();
 await page.waitForFunction(() => document.querySelector('input[name="materials"]')?.value === 'Surface Water Pump', null, { timeout: 5000 }).catch(() => failures.push('product quote action did not prefill the quote form'));
-if (await page.locator('.category-grid > .category .product-actions').count() !== 8) failures.push('homepage products are missing product actions');
-if (await page.locator('.category-grid > .category .product-action-call').count() !== 8) failures.push('homepage products are missing book-a-call actions');
 await page.goto(`${origin}/book-a-call?product=Surface%20Water%20Pump`, { waitUntil: 'domcontentloaded' });
 if (await page.locator('input[name="product"]').inputValue() !== 'Surface Water Pump') failures.push('book-a-call route did not prefill the product');
 const callDate = page.locator('input[name="date"]');
@@ -146,7 +162,7 @@ if (!(await page.locator('#application-detail-panel').getByText(/Hada gypsum boa
 await page.locator('#application-detail-panel').getByRole('link', { name: /Discuss your project/i }).click();
 if (new URL(page.url()).hash !== '#contact') failures.push('industry detail CTA did not reach the quote section');
 await page.goto(origin, { waitUntil: 'domcontentloaded' });
-if (await page.locator('.category-grid > .category .product-action-quote').count() !== 8 || await page.locator('.category-grid > .category .product-action-whatsapp').count() !== 8) failures.push('homepage products are missing quote or WhatsApp actions');
+if (await homeProducts.getByRole('link', { name: /Get quote for/ }).count() !== 6) failures.push('homepage quote links are missing');
 if (!(await page.locator('a[href="tel:+254711338518"]').count())) failures.push('phone link is missing or incorrect');
 if (!(await page.locator('a[href="mailto:Ijengekenya@gmail.com"]').count())) failures.push('company email link is missing or incorrect');
 if (!(await page.locator('a[href="https://wa.me/254711338518"]').count())) failures.push('WhatsApp link is missing or incorrect');

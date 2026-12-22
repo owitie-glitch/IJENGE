@@ -43,16 +43,22 @@ export function CategoryMenu() {
   );
 }
 
-type PreviewProps = { product: CatalogProduct; category?: ProductCategory; priority: boolean };
+type PreviewProps = {
+  product: CatalogProduct;
+  category?: ProductCategory;
+  priority: boolean;
+  onQuote?: (name: string) => void;
+};
 
-export function ProductPreview({ product, category, priority }: PreviewProps) {
+export function ProductPreview({ product, category, priority, onQuote }: PreviewProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const Heading = onQuote ? 'h3' : 'h2';
   const pack = product.note.match(/\d+ (?:kg|L)\b/)?.[0];
   const titleId = `details-${product.slug}`;
 
   return (
     <>
-      <h2>
+      <Heading className={styles.productTitle}>
         <button type="button" className={styles.preview} onClick={() => dialog.current?.showModal()}
           aria-haspopup="dialog">
           <span className={styles.photo}>
@@ -62,7 +68,7 @@ export function ProductPreview({ product, category, priority }: PreviewProps) {
           </span>
           {product.name}
         </button>
-      </h2>
+      </Heading>
       <dialog ref={dialog} aria-labelledby={titleId} className={styles.dialog}
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className={styles.details}>
@@ -75,7 +81,10 @@ export function ProductPreview({ product, category, priority }: PreviewProps) {
             <h2 id={titleId}>{product.name}</h2>
             <p>{product.description}</p>
             <p>{product.note}</p>
-            <ProductActions productName={product.name} />
+            <ProductActions productName={product.name} onQuote={onQuote && (() => {
+              dialog.current?.close();
+              onQuote(product.name);
+            })} />
           </div>
         </div>
       </dialog>

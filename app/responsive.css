@@ -6,7 +6,6 @@
 }
 
 @media (max-width: 78rem) {
-  .category-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,max(14rem, 28%)),1fr)); }
   .project-grid, .catalog-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .project-grid { gap: 1rem; }
   .project-title { font-size: 2.25rem; }
@@ -38,7 +37,7 @@
   .hero-photo { left: 18%; }
   .hero h1 { font-size: min(12vw, max(4rem,14svh)); }
   .hero-bottom { gap: 2rem; }
-  .category-grid, .catalog-range-gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .catalog-range-gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .quote-section, .call-booking-section { grid-template-columns: minmax(0,1fr); gap: 2rem; }
   .quote-orange { clip-path: polygon(100% 40%, 100% 100%, 52% 100%); }
   .quote-heading h2 { font-size: clamp(3rem,9.5vw,5.5rem); }
@@ -63,12 +62,12 @@
   .hero-actions .button-text { padding-inline: 0; }
   .hero-vertical, .catalog-header nav a:nth-child(2), .catalog-footer a span { display: none; }
   h2 { font-size: min(11.8vw,4.75rem); }
-  .about, .strength, .section-head, .industry-head, .category-detail-hero { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  .about, .strength, .industry-head, .category-detail-hero { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
   .about-copy h2, .strength-head h2 { font-size: min(12vw,4.75rem); }
-  .section-intro, .industry-head p { justify-self: start; }
-  .section-head, .industry-head { margin-bottom: 2rem; }
+  .industry-head p { justify-self: start; }
+  .industry-head { margin-bottom: 2rem; }
   .about-image, .strength-photo { height: 80vw; max-height: 25rem; }
-  .about-kicker, .products-foot, .industry-footer { font-size: .6875rem; gap: .5rem; }
+  .about-kicker, .industry-footer { font-size: .6875rem; gap: .5rem; }
   .expect-list, .benefit-list { display: block; }
   .quote-heading h2 { font-size: 14vw; }
   .application-detail-panel { grid-template-columns: minmax(0,1fr) auto; gap: 1rem; padding: 1rem; }
@@ -82,8 +81,7 @@
   .catalog-header nav a { font-size: .6875rem; letter-spacing: 0; gap: .35rem; }
   .category-detail-copy h1 { font-size: min(13vw,4.5rem); }
   .category-products-heading a { margin-left: 0; }
-  .catalog-product-grid, .category-grid { gap: 2rem 1rem; }
-  .category-image { aspect-ratio: 1.25; }
+  .catalog-product-grid { gap: 2rem 1rem; }
   .project-trigger { padding: 1rem; }
   .project-title { font-size: 5.4vw; }
   .project-no { font-size: .6875rem; }
@@ -94,7 +92,7 @@
   .top-contact { place-self: start; }
 }
 @media (max-width: 33.75rem) {
-  .category-grid, .catalog-product-grid, .form-grid, .call-booking-fields, .project-grid, .catalog-range-gallery-grid { grid-template-columns: minmax(0,1fr); }
+  .catalog-product-grid, .form-grid, .call-booking-fields, .project-grid, .catalog-range-gallery-grid { grid-template-columns: minmax(0,1fr); }
   .project-trigger { min-height: 17rem; padding: 1.375rem; }
   .project-title { font-size: 2rem; }
   .form-submit .button, .form-feedback .button, .call-booking-submit, .call-booking-whatsapp { width: 100%; }

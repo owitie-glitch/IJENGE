@@ -67,12 +67,13 @@ export function ProductCard({
   );
 }
 
-export function ProductActions({ productName }: { productName: string }) {
+export function ProductActions({ productName, onQuote }: { productName: string; onQuote?: () => void }) {
   return (
     <div className="product-actions">
       <Link
         className="product-action-quote"
-        href={productQuoteHref(productName)}
+        href={onQuote ? '#contact' : productQuoteHref(productName)}
+        onClick={onQuote}
         aria-label={`Request a quote for ${productName}`}
       >
         REQUEST A QUOTE <ArrowRight aria-hidden="true" size={14} />
