@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight,
   Box,
+  ChartColumn,
   Check,
   ChevronRight,
   CircleUserRound,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import { priceLabel, type Dashboard, type Enquiry, type Site } from '../site';
 import { Editor, Modal, type Edit } from './editors';
+import { Reports } from './reports';
 import { message, request } from './client';
 import s from './admin.module.css';
 
@@ -121,6 +123,7 @@ const pages = {
   Categories: FolderOpen,
   Website: Globe,
   Enquiries: Inbox,
+  Reports: ChartColumn,
   Staff: Users,
 };
 type Tab = keyof typeof pages;
@@ -303,7 +306,7 @@ export function Admin({ initial }: { initial: Dashboard }) {
         <nav aria-label="Administration">
           {(Object.keys(pages) as Tab[])
             .filter((key) =>
-              key === 'Staff'
+              key === 'Staff' || key === 'Reports'
                 ? owner
                 : key === 'Enquiries'
                   ? user.role !== 'editor'
@@ -362,7 +365,7 @@ export function Admin({ initial }: { initial: Dashboard }) {
             </button>
           )}
         </div>
-        {content?.draft && (
+        {content?.draft && tab !== 'Reports' && (
           <div className={s.publish}>
             <strong>Unpublished draft</strong>
             <a href="/admin/preview" target="_blank" rel="noreferrer">
@@ -389,6 +392,7 @@ export function Admin({ initial }: { initial: Dashboard }) {
         )}
         {note && <p role="status">{note}</p>}
         {error && <p role="alert">{error}</p>}
+        {tab === 'Reports' && owner && <Reports />}
         {tab === 'Overview' && <Overview data={data} go={go} />}
         {['Products', 'Categories', 'Enquiries'].includes(tab) && (
           <label className={s.search}>

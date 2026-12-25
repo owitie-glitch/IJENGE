@@ -71,7 +71,8 @@ export async function updateEnquiry(id: string, status: Enquiry['status'] | 'del
   check((await (status === 'delete' ? table.delete() : table.update({ status })).eq('id', id)).error);
 }
 
-const dayInKenya = (date: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' }).format(date);
+const kenya = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' });
+export const dayInKenya = (date: Date) => kenya.format(date);
 export async function increment(item: string): Promise<number> {
   if (local) {
     const day = dayInKenya(new Date());

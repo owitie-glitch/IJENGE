@@ -14,6 +14,12 @@ Go to `/admin` and sign in. Change the initial password and keep your login in a
 - **Overview** counts page views and product preview opens over 30 days. These are event counts and may include repeat visits.
 - **Staff** lets the owner create editor and sales accounts, change roles and revoke access. Editors can publish site content. Sales staff can manage enquiries. Give each person their own login.
 
+## Monthly performance reports
+
+Sign in as the owner and choose **Reports**. The current month opens automatically. Select any previous month and choose **Generate report**. Choose a metric in Daily activity to update the chart, or expand View daily figures for the full table. **Download CSV** exports all recorded product previews, totals, enquiry counts by current status, and the daily breakdown. **Print / Save PDF** uses the browser’s print dialog for a summary with the selected chart and top five products.
+
+Reports use Nairobi dates. Completed months are compared with the full previous month. The current month is compared through the same day of the previous month, or its last day if shorter. Counts reflect recorded activity only. Days before tracking began have no recorded views. Page views can include repeat visitors, and product previews count quick views. Only direct submissions still in the inbox count as enquiries. Deleting a request or changing its status affects regenerated reports. Customer details, WhatsApp messages and sales revenue are excluded.
+
 ## Editor signup
 
 In **Staff**, the owner selects **Invite editor**, enters the editor’s email and generates a code. Share it privately with that person at the invited address. IJENGE does not send an automatic email. The editor visits `/admin`, selects **Create account**, enters the invited address and code, and sets their own password of at least 12 characters. Signup opens the dashboard with editor permissions.

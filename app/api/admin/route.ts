@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { monthlyReport } from '../../server/reports';
 import { addMember, changePassword, changeRole, current, logout, members, signIn } from '../../server/access';
 import { Problem } from '../../server/backend';
 import { failure, guard } from '../../server/http';
@@ -30,6 +31,12 @@ export async function POST(req: Request) {
     }
     const user = await current();
     if (!user) throw new Problem('Sign in again to continue.', 401);
+    if (action === 'report') {
+      if (user.role !== 'owner') throw new Problem('Owner access required.', 403);
+      return Response.json({ report: await monthlyReport(input.month) }, {
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
     if (action === 'invite' || action === 'cancelInvite') {
       if (user.role !== 'owner') throw new Problem('Owner access required.', 403);
       const code = action === 'invite' ? await inviteEditor(login.shape.email.parse(input.email)) : undefined;

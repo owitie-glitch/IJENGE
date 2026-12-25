@@ -81,6 +81,7 @@ try {
   await btn('Publish').waitFor();
   console.log('Draft saved');
   const guest = await b.newContext();
+  assert.equal((await post(guest.request, 'report', { month: '2024-02' })).status(), 401);
   assert.equal((await post(guest.request, 'publish')).status(), 401);
   assert.equal((await post(p.request, 'publish', { revision: -1 })).status(), 409);
   assert.equal((await guest.request.get(base + '/admin/preview', { maxRedirects: 0 })).status(), 307);
@@ -117,6 +118,7 @@ try {
   assert.equal(resp.status(), 200);
   const id = (await resp.json()).members.find((x) => x.email === member.email).id;
   assert.equal((await post(guest.request, 'login', member)).status(), 200);
+  assert.equal((await post(guest.request, 'report', { month: '2024-02' })).status(), 403);
   assert.equal((await post(guest.request, 'publish')).status(), 403);
   assert.equal((await post(guest.request, 'staff', member)).status(), 403);
   assert.equal((await post(p.request, 'role', { id, role: 'editor' })).status(), 200);
@@ -155,6 +157,8 @@ try {
   await editor.getByRole('button', { name: 'Create account' }).click();
   await editor.getByRole('button', { name: 'Products', exact: true }).waitFor();
   assert.equal(await editor.getByRole('button', { name: 'Staff' }).count(), 0);
+  assert.equal(await editor.getByRole('button', { name: 'Reports' }).count(), 0);
+  assert.equal((await post(editor.request, 'report', { month: '2024-02' })).status(), 403);
   assert.equal((await post(editor.request, 'invite', candidate)).status(), 403);
   assert.equal((await post(editor.request, 'enquiry')).status(), 403);
   assert.equal((await post(guest.request, 'signup', { ...candidate, code })).status(), 400);
@@ -205,6 +209,63 @@ try {
   assert((await (await guest.request.get(base + '/')).text()).includes('Updated homepage for testing'));
   assert((await (await guest.request.get(base + '/products/new-range')).text()).includes('A new category'));
   console.log('Category, homepage and enquiry status checks passed');
+
+  const activity = [
+    { day: '2024-01-31', item: 'pages', views: 10 },
+    { day: '2024-02-01', item: 'pages', views: 8 },
+    { day: '2024-02-29', item: 'pages', views: 7 },
+    { day: '2024-02-29', item: 'limit:private', views: 10000 },
+    { day: '2024-02-27', item: 'product:skimful-wall-skim-filler', views: 12 },
+    { day: '2024-02-22', item: 'product:unlisted', views: 4 },
+  ];
+  writeFileSync(join(directory, 'counts.json'), JSON.stringify(activity));
+  const requests = [
+    ['2024-01-31T20:59:59Z', 'quote', 'Closed'],
+    ['2024-01-31T21:00:00Z', 'call', 'New'],
+    ['2024-02-29T20:59:59Z', 'quote', 'In progress'],
+    ['2024-02-29T21:00:00Z', 'call', 'New'],
+  ].map(([created_at, kind, status]) => ({ created_at, kind, status, fields: { name: 'Private customer' } }));
+  writeFileSync(join(directory, 'inbox.json'), JSON.stringify(requests));
+  assert.equal((await post(p.request, 'report', { month: '2024-13' })).status(), 400);
+  assert.equal((await post(p.request, 'report', { month: '9999-12' })).status(), 400);
+  const { report } = await (await post(p.request, 'report', { month: '2024-02' })).json();
+  assert.equal(report.daily.length, 29);
+  assert.equal(report.daily[0].calls, 1);
+  assert.equal(report.daily[28].quotes, 1);
+  assert.equal(report.priorDays, 31);
+  assert.deepEqual(report.totals, { pages: 15, previews: 16, quotes: 1, calls: 1 });
+  assert.deepEqual(report.statuses, { New: 1, 'In progress': 1, Closed: 0 });
+  assert.deepEqual(report.prior, { pages: 10, previews: 0, quotes: 1, calls: 0 });
+  assert(!JSON.stringify(report).includes('Private customer'));
+  const january = await (await post(p.request, 'report', { month: '2024-01' })).json();
+  assert.equal(january.report.previous, '2023-12');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' }).format(new Date());
+  const current = await (await post(p.request, 'report', { month: today.slice(0, 7) })).json();
+  assert.equal(current.report.daily.at(-1).date, today);
+  assert(current.report.priorDays <= current.report.daily.length);
+  await click('Reports');
+  const month = p.getByLabel('Report month');
+  await btn('Download CSV').waitFor();
+  await month.fill('2024-02');
+  await click('Generate report');
+  await p.getByRole('heading', { name: 'February 2024' }).waitFor();
+  await p.getByLabel('Daily activity metric').selectOption('previews');
+  await p.locator('summary').click();
+  assert.equal(await p.locator('tbody tr').count(), 29);
+  await p.setViewportSize({ width: 320, height: 650 });
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert(await p.locator('article [aria-hidden=true] span').evaluateAll(labels =>
+    labels.length > 0 && labels.every(label => label.offsetHeight < 24)));
+  const [fileDownload] = await Promise.all([p.waitForEvent('download'), click('Download CSV')]);
+  assert.equal(fileDownload.suggestedFilename(), 'IJENGE-performance-2024-02.csv');
+  const csv = readFileSync(await fileDownload.path(), 'utf8');
+  assert(csv.includes('"2024-02-29","7","0","1","0"') && csv.includes('Skimful Wall Skim Filler'));
+  assert(!csv.includes('Private customer') && !csv.includes('limit:'));
+  await p.emulateMedia({ media: 'print' });
+  assert(!(await p.locator('aside').isVisible()));
+  assert(await p.getByRole('heading', { name: 'February 2024' }).isVisible());
+  await p.emulateMedia({ media: 'screen' });
+  console.log('Monthly report, permissions, Nairobi boundaries, CSV and print checks passed');
 } finally {
   await b?.close();
   if (server.exitCode === null) {
