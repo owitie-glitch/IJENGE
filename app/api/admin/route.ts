@@ -12,6 +12,11 @@ export async function POST(req: Request) {
     guard(req, 1600000);
     const input = await req.json();
     const action = input.action;
+    // A login form left open in another tab must not replace a signed-in dashboard.
+    // Check before registration so an unused invitation stays valid.
+    if ((action === 'login' || action === 'signup') && await current()) {
+      throw new Problem('This browser is already signed in. Sign out first or use another browser profile.', 409);
+    }
     if (action === 'signup') {
       await limit(req, 'signup', 10);
       const { email, password, code } = signup.parse(input);

@@ -24,7 +24,7 @@ import {
 import { priceLabel, type Dashboard, type Enquiry, type Site } from '../site';
 import { Editor, Modal, type Edit } from './editors';
 import { Reports } from './reports';
-import { message, request } from './client';
+import { message, request, watchSession } from './client';
 import s from './admin.module.css';
 
 const brand = (
@@ -33,7 +33,7 @@ const brand = (
   </a>
 );
 
-export function Login({ configured, local }: { configured: boolean; local: boolean }) {
+export function Login({ configured, local, reports }: { configured: boolean; local: boolean; reports: boolean }) {
   const [ready, setReady] = useState(false);
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +51,7 @@ export function Login({ configured, local }: { configured: boolean; local: boole
     setBusy(true);
     try {
       await request(signup ? 'signup' : 'login', Object.fromEntries(fields));
-      location.replace('/admin');
+      location.replace(reports ? '/admin?tab=reports' : '/admin');
     } catch (e) {
       setError(message(e));
       setBusy(false);
@@ -213,9 +213,10 @@ function Overview({ data, go }: { data: Dashboard; go: (tab: Tab) => void }) {
   );
 }
 
-export function Admin({ initial }: { initial: Dashboard }) {
+export function Admin({ initial, reports }: { initial: Dashboard; reports: boolean }) {
+  useEffect(watchSession, []);
   const [data, setData] = useState(initial);
-  const [tab, setTab] = useState<Tab>('Overview');
+  const [tab, setTab] = useState<Tab>(reports ? 'Reports' : 'Overview');
   const [edit, setEdit] = useState<Edit | 'staff' | 'password' | 'invite' | null>(null);
   const [issued, setIssued] = useState<{ email: string; code: string } | null>(null);
   const [query, setQuery] = useState('');
@@ -227,6 +228,9 @@ export function Admin({ initial }: { initial: Dashboard }) {
   const owner = user.role === 'owner';
   const canEdit = user.role !== 'sales';
   function go(page: Tab) {
+    if (page === 'Reports' || tab === 'Reports') {
+      history.replaceState(null, '', page === 'Reports' ? '/admin?tab=reports' : '/admin');
+    }
     setIssued(null);
     setTab(page);
     setQuery('');

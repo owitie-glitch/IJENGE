@@ -7,9 +7,10 @@ import { Admin, Login } from './dashboard';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Staff dashboard | IJENGE', robots: { index: false, follow: false } };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const user = await current();
-  if (!user) return <Login configured={configured} local={local} />;
+  const reports = (await searchParams).tab === 'reports';
+  if (!user) return <Login configured={configured} local={local} reports={reports} />;
   const [content, requests, counts, staff, pending] = await Promise.all([
     user.role === 'sales' ? null : revision(),
     user.role === 'editor' ? [] : inbox(),
@@ -17,5 +18,6 @@ export default async function AdminPage() {
     user.role === 'owner' ? members() : [],
     user.role === 'owner' ? invitations() : [],
   ]);
-  return <Admin initial={{ user, local, content, inbox: requests, metrics: counts, members: staff, invitations: pending }} />;
+  return <Admin reports={reports && user.role === 'owner'}
+    initial={{ user, local, content, inbox: requests, metrics: counts, members: staff, invitations: pending }} />;
 }

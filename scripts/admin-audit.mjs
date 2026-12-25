@@ -44,7 +44,8 @@ try {
       process.env.CHROME_PATH ||
       (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined),
   });
-  const p = await b.newPage({ reducedMotion: 'reduce' });
+  const ownerBrowser = await b.newContext({ reducedMotion: 'reduce' });
+  const p = await ownerBrowser.newPage();
   p.setDefaultTimeout(7000);
   p.on('pageerror', (e) => console.log('Page', e.message.slice(0, 300)));
   p.on('dialog', (d) => d.accept());
@@ -146,6 +147,8 @@ try {
   await click('Generate code');
   const code = await p.locator('main code').innerText();
   assert.match(code, /^[a-f0-9]{32}$/);
+  // A signup form left open before owner sign-in cannot consume the invitation or replace the owner.
+  assert.equal((await post(p.request, 'signup', { ...candidate, code })).status(), 409);
   assert.equal((await post(editor.request, 'signup', { ...candidate, code, email: 'other@example.com' })).status(), 400);
   assert.equal((await post(editor.request, 'signup', { ...candidate, code, role: 'owner' })).status(), 400);
   await editor.goto(base + '/admin');
@@ -158,6 +161,9 @@ try {
   await editor.getByRole('button', { name: 'Products', exact: true }).waitFor();
   assert.equal(await editor.getByRole('button', { name: 'Staff' }).count(), 0);
   assert.equal(await editor.getByRole('button', { name: 'Reports' }).count(), 0);
+  await editor.goto(base + '/admin?tab=reports');
+  assert.equal(await editor.getByRole('button', { name: 'Reports' }).count(), 0);
+  assert.equal(await editor.getByLabel('Report month').count(), 0);
   assert.equal((await post(editor.request, 'report', { month: '2024-02' })).status(), 403);
   assert.equal((await post(editor.request, 'invite', candidate)).status(), 403);
   assert.equal((await post(editor.request, 'enquiry')).status(), 403);
@@ -266,6 +272,30 @@ try {
   assert(await p.getByRole('heading', { name: 'February 2024' }).isVisible());
   await p.emulateMedia({ media: 'screen' });
   console.log('Monthly report, permissions, Nairobi boundaries, CSV and print checks passed');
+
+  await click('Sign out');
+  await btn('Open dashboard').waitFor();
+  const second = await ownerBrowser.newPage();
+  second.setDefaultTimeout(7000);
+  await second.goto(base + '/admin');
+  await p.goto(base + '/admin?tab=reports');
+  await fill('email', email);
+  await fill('password', password);
+  await click('Open dashboard');
+  await btn('Download CSV').waitFor();
+  await second.locator('[name=email]').fill(candidate.email);
+  await second.locator('[name=password]').fill(candidate.password);
+  await second.getByRole('button', { name: 'Open dashboard' }).click();
+  await second.getByText(/already signed in/).waitFor();
+  await month.fill('2024-02');
+  await click('Generate report');
+  await p.getByRole('heading', { name: 'February 2024' }).waitFor();
+  await second.reload();
+  await second.getByRole('button', { name: 'Sign out' }).click();
+  await btn('Open dashboard').waitFor();
+  assert.equal(await btn('Download CSV').count(), 0);
+  await second.close();
+  console.log('Direct owner reports, stale login protection and cross-tab sign-out passed');
 } finally {
   await b?.close();
   if (server.exitCode === null) {
