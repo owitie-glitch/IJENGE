@@ -41,6 +41,10 @@
     --glass-light: #ffffff75;
     --glass-blur: blur(19px) saturate(155%);
   }
+  /* Keep the page behind mobile menus and dialogs from competing with their text. */
+  @media (max-width: 63.99rem) {
+    :root { --glass-deep: #121417f7; }
+  }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   :root {

@@ -2,13 +2,41 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import type { CatalogProduct, ProductCategory } from '../catalog';
 import { track } from '../traffic';
 import { priceLabel } from '../site';
 import { ProductActions } from '../catalog-ui';
 import styles from './products.module.css';
+
+export function ProductFilters({ active, children }: { active: string; children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (expanded) return;
+    const row = list.current;
+    const selected = row?.querySelector<HTMLElement>('[aria-current], [aria-pressed="true"]');
+    if (row && selected && row.scrollWidth > row.clientWidth) {
+      // Keep the active range visible without scrolling the page on initial load.
+      row.scrollLeft = selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
+    }
+  }, [active, expanded]);
+
+  return (
+    <nav className={styles.filterBar} aria-label="Filter products">
+      <div ref={list} id="product-filters" className={styles.filters} onClick={() => setExpanded(false)}>
+        {children}
+      </div>
+      <button type="button" className={styles.expand} aria-controls="product-filters"
+        aria-expanded={expanded} aria-label={expanded ? 'Collapse product filters' : 'Show all product filters'}
+        onClick={() => setExpanded(!expanded)}>
+        <ChevronDown aria-hidden="true" size={18} />
+      </button>
+    </nav>
+  );
+}
 
 export function CategoryMenu({ categories }: { categories: ProductCategory[] }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -74,10 +102,10 @@ export function ProductPreview({ product, category, whatsapp, priority, onQuote 
       </Heading>
       <dialog ref={dialog} aria-labelledby={titleId} className={styles.dialog}
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+        <button type="button" className={styles.close} aria-label="Close details" onClick={() => dialog.current?.close()}>
+          <X size={20} aria-hidden="true" />
+        </button>
         <div className={styles.details}>
-          <button type="button" className={styles.close} aria-label="Close details" onClick={() => dialog.current?.close()}>
-            <X size={20} aria-hidden="true" />
-          </button>
           <Image src={product.image} unoptimized={product.image.startsWith('/media/')} alt="" width={360} height={300} />
           <div>
             {category && <Link href={`/products/${category.slug}`}>View {category.name} range <ArrowUpRight size={15} aria-hidden="true" /></Link>}

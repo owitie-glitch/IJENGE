@@ -47,7 +47,7 @@ export default async function ProductCategoryPage({ params }: PageProps) {
               unoptimized={category.image.startsWith('/media/')}
               alt={category.name}
               fill
-              sizes="(max-width: 700px) 90vw, 44vw"
+              sizes="(max-width: 720px) 22vw, 44vw"
               priority
             />
           </div>
@@ -58,9 +58,7 @@ export default async function ProductCategoryPage({ params }: PageProps) {
               <i /> AVAILABLE RANGE
             </span>
             <h2>
-              PRODUCTS IN
-              <br />
-              <span>THIS CATEGORY.</span>
+              PRODUCTS<small> IN<br /><span>THIS CATEGORY.</span></small>
             </h2>
             <a href="/#contact">
               ASK US ABOUT AVAILABILITY <ArrowRight aria-hidden="true" size={15} />
@@ -71,7 +69,7 @@ export default async function ProductCategoryPage({ params }: PageProps) {
               <ProductCard
                 key={product.slug}
                 product={product}
-              whatsapp={company.whatsapp}
+                whatsapp={company.whatsapp}
                 categoryName={category.name}
                 categorySlug={category.slug}
                 index={index}

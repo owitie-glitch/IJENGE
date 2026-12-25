@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { priceLabel, type Catalog } from '../site';
 import { productQuoteHref } from '../company';
-import { ProductPreview } from './catalog-controls';
+import { ProductFilters, ProductPreview } from './catalog-controls';
 import styles from './products.module.css';
 
 const groups = [
@@ -56,7 +56,7 @@ export function CatalogRange({ site, range, page: requestedPage, onSelect, onQuo
 
   return (
     <>
-      <nav className={styles.filters} aria-label="Filter products">
+      <ProductFilters active={active.id}>
         {filters.map(filter => onSelect ? (
           <button key={filter.id} type="button" onClick={() => onSelect(filter.id, 1)}
             aria-pressed={filter.id === active.id}>
@@ -68,7 +68,7 @@ export function CatalogRange({ site, range, page: requestedPage, onSelect, onQuo
             {filter.label}
           </Link>
         ))}
-      </nav>
+      </ProductFilters>
       <section className={styles.grid} id="catalog-range" tabIndex={-1}
         aria-label={`${active.label} products, page ${page} of ${pages}`}>
         {!visible.length && <p>No products in this range yet.</p>}

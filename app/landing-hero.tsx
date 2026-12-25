@@ -160,10 +160,12 @@ export function LandingHero({ site }: { site: Site }) {
         </a>
         <a className={styles.steel} href={range('metal-studs-channels')} aria-label="Metal studs and channels">
           <img src="/landing/steel.webp" alt="" />
+          <span>Metal<br />studs</span>
+          <ArrowUpRight aria-hidden="true" size={26} />
         </a>
         <a className={styles.finish} href={range('textured-exterior-finishes')}>
-          <span>Textured<br />exterior<br />finishes</span>
-          <span>View range <ArrowUpRight size={30} strokeWidth={1.5} aria-hidden="true" /></span>
+          <span>Textured<br /><span className={styles.exterior}>exterior<br /></span>finishes</span>
+          <span><span className={styles.rangeLabel}>View range</span> <ArrowUpRight size={30} strokeWidth={1.5} aria-hidden="true" /></span>
           <img src="/landing/plaster-texture.webp" alt="" />
         </a>
       </div>

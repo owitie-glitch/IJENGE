@@ -25,7 +25,7 @@ export default async function BookACallPage({ searchParams }: PageProps) {
             <i /> IJENGE / CALL BACK
           </span>
           <h1>
-            BOOK A<br />
+            BOOK A{' '}<br />
             <span>CALL.</span>
           </h1>
           <p>

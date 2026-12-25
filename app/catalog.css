@@ -57,6 +57,7 @@
 .category-detail-copy h1 { overflow-wrap: anywhere; font-size: clamp(3rem,6.1vw,6.5rem); margin-block: 1.25rem; }
 .category-detail-count, .catalog-range-gallery figcaption { display: block; margin-top: 1rem; color: var(--muted); font: var(--label); }
 .category-detail-image { aspect-ratio: 1.36; }
+.category-products-heading h2 small { font: inherit; }
 .category-products-heading .eyebrow { width: 100%; }
 .category-products-heading a { margin-left: auto; }
 .catalog-range-gallery { padding: 0 var(--gutter) var(--space); }

@@ -52,12 +52,22 @@ async function inspect(pathname, width, height, screenshotName) {
       const clock = panel.getBoundingClientRect();
       const top = document.querySelector('.hero-top').getBoundingClientRect();
       const search = document.querySelector('.hero-top button').getBoundingClientRect();
+      if (innerWidth < 1024 && (clock.height > 46 || clock.width > 106 ||
+        panel.closest('header').getBoundingClientRect().height > 78)) return false;
       return clock.width > 0 && clock.height > 0 && clock.bottom <= window.innerHeight &&
         Math.abs(clock.top - top.top) < 2 && Math.abs(clock.right - top.right) < 2 &&
         clock.left > search.right && panel.scrollWidth <= panel.clientWidth + 1 &&
         panel.scrollHeight <= panel.clientHeight + 1;
     });
     if (!clockFits) failures.push(`Clock placement or overflow at ${width}x${height}`);
+    if (width <= 720) {
+      const aligned = await page.locator('main > section:first-child a[href^="/products/"]').evaluateAll(links => {
+        const tiles = links.map(link => link.getBoundingClientRect());
+        return tiles.length === 3 && tiles.every((tile, index) =>
+          Math.abs(tile.top - tiles[0].top) < 1 && (!index || tile.left > tiles[index - 1].right));
+      });
+      if (!aligned) failures.push(`Mobile material tiles overlap or misalign at ${width}x${height}`);
+    }
   }
   const state = await page.evaluate(() => ({
     viewport: window.innerWidth,
@@ -100,7 +110,18 @@ const homeProducts = page.locator('#products');
 if (await homeProducts.locator('article').count() !== 6) failures.push('expected six cards in the homepage catalog');
 await homeProducts.getByRole('button', { name: 'Page 2' }).click();
 await homeProducts.getByRole('button', { name: /Fast Dry Autopaint/ }).waitFor();
+const expandFilters = homeProducts.getByRole('button', { name: 'Show all product filters' });
+await expandFilters.click();
+if (await page.locator('#product-filters').evaluate(row => row.clientHeight < 90 || row.scrollWidth > row.clientWidth + 1)) {
+  failures.push('mobile product filters did not expand into view');
+}
 await homeProducts.getByRole('button', { name: 'Water pumps', exact: true }).click();
+await expandFilters.waitFor();
+if (!(await homeProducts.getByRole('button', { name: 'Water pumps', exact: true }).evaluate(item => {
+  const bounds = item.parentElement.getBoundingClientRect();
+  const button = item.getBoundingClientRect();
+  return button.left >= bounds.left && button.right <= bounds.right;
+}))) failures.push('selected product filter is offscreen');
 if (await homeProducts.locator('article').count() !== 1 || new URL(page.url()).hash !== '#products') {
   failures.push('homepage filter did not show water pumps in place');
 }

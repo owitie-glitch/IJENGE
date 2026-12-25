@@ -43,6 +43,7 @@ export function LandingClock() {
 
   const parts = now ? nairobi.formatToParts(now) : [];
   const value = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value;
+  const date = now ? `${value('day')} ${value('month')?.slice(0, 3)} ${value('year')}` : '–– ––– ––––';
   const units = [
     ['Day', value('day')],
     ['Hours', value('hour')],
@@ -57,6 +58,10 @@ export function LandingClock() {
           Nairobi time, {nairobi.format(now)}
         </time>
       )}
+      <div className={styles.compact} aria-hidden="true">
+        <span>{date}</span>
+        <strong>{units.slice(1).map(([, number]) => number ?? '––').join(':')}</strong>
+      </div>
       <div className={styles.face} aria-hidden="true">
         <div className={styles.caption}>
           <span>Nairobi<span className={styles.zone}> · EAT</span></span>
