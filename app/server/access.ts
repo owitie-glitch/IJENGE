@@ -28,26 +28,32 @@ export async function current(): Promise<Member | null> {
   return error ? null : fromUser(data.user);
 }
 
-export async function signIn(email: string, password: string) {
+export async function signIn(email: string, password: string, ownerOnly = false) {
   let token: string | undefined;
   let maxAge = 3600;
   if (local) {
     const users = accounts();
     const user = users.find((u) => u.email === email);
     const hash = scryptSync(password, user?.salt ?? 'missing', 64);
-    if (user && timingSafeEqual(Buffer.from(user.hash, 'hex'), hash)) {
+    if (user && timingSafeEqual(Buffer.from(user.hash, 'hex'), hash) && (!ownerOnly || user.role === 'owner')) {
       user.session = token = randomBytes(32).toString('hex');
       user.expires = Date.now() + maxAge * 1000;
       writeLocal('staff', users);
     }
   } else {
     const { data } = await supabase().auth.signInWithPassword({ email, password });
-    if (data.session && fromUser(data.user)) {
+    const member = fromUser(data.user);
+    if (data.session && member && (!ownerOnly || member.role === 'owner')) {
       token = data.session.access_token;
       maxAge = data.session.expires_in;
+    } else if (data.session) {
+      await supabase().auth.admin.signOut(data.session.access_token, 'local');
     }
   }
+  if (!token && ownerOnly) throw new Problem('Use your owner login ID and password. Editor accounts cannot open this page.', 401);
   if (!token) throw new Problem('Check your email, password and staff access.', 401);
+  // Preserve the staff session until the replacement account has been verified.
+  if (ownerOnly) await logout();
   (await cookies()).set(cookie, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: !local, maxAge });
 }
 

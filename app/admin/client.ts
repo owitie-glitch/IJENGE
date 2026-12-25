@@ -29,11 +29,11 @@ export async function request(action: string, data: Record<string, unknown> = {}
   const result = await response.json().catch(() => null);
   if (action === 'report' && (response.status === 401 || response.status === 403)) {
     // Re-render with the current server-verified identity if this tab has gone stale.
-    location.replace('/admin');
+    location.replace('/owner');
     throw new Error('Updating dashboard…');
   }
   if (!response.ok || !result) throw new Error(result?.error || 'Could not save. Please try again.');
-  if (action === 'login' || action === 'signup' || action === 'logout') {
+  if (action === 'login' || action === 'ownerLogin' || action === 'signup' || action === 'logout') {
     // Only signal a change. Credentials stay in the HTTP-only cookie.
     try { localStorage.setItem(sessionChange, String(Date.now())); } catch { /* Storage may be disabled. */ }
   }

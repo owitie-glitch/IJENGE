@@ -162,12 +162,20 @@ try {
   assert.equal(await editor.getByRole('button', { name: 'Staff' }).count(), 0);
   assert.equal(await editor.getByRole('button', { name: 'Reports' }).count(), 0);
   await editor.goto(base + '/admin?tab=reports');
+  await editor.waitForURL(base + '/owner?tab=reports');
+  await editor.getByRole('heading', { name: 'Owner sign in' }).waitFor();
+  assert.equal(await editor.getByRole('button', { name: 'Create account' }).count(), 0);
+  await editor.locator('[name=email]').fill(candidate.email);
+  await editor.locator('[name=password]').fill(candidate.password);
+  await editor.getByRole('button', { name: 'Switch to owner' }).click();
+  await editor.locator('form [role=alert]').filter({ hasText: 'Use your owner login' }).waitFor();
   assert.equal(await editor.getByRole('button', { name: 'Reports' }).count(), 0);
   assert.equal(await editor.getByLabel('Report month').count(), 0);
   assert.equal((await post(editor.request, 'report', { month: '2024-02' })).status(), 403);
   assert.equal((await post(editor.request, 'invite', candidate)).status(), 403);
   assert.equal((await post(editor.request, 'enquiry')).status(), 403);
   assert.equal((await post(guest.request, 'signup', { ...candidate, code })).status(), 400);
+  await editor.getByRole('link', { name: 'Back to staff dashboard' }).click();
   await editor.getByRole('button', { name: 'Sign out' }).click();
   await editor.getByRole('button', { name: 'Open dashboard' }).waitFor();
   assert.equal((await post(editor.request, 'login', candidate)).status(), 200);
@@ -296,6 +304,23 @@ try {
   assert.equal(await btn('Download CSV').count(), 0);
   await second.close();
   console.log('Direct owner reports, stale login protection and cross-tab sign-out passed');
+  await p.goto(base + '/admin');
+  await fill('email', candidate.email);
+  await fill('password', candidate.password);
+  await click('Open dashboard');
+  await btn('Overview').waitFor();
+  await p.locator('aside').getByRole('link', { name: 'Owner sign in' }).click();
+  await p.waitForURL(base + '/owner');
+  await fill('email', email);
+  await fill('password', password);
+  await click('Switch to owner');
+  await btn('Staff').waitFor();
+  await p.reload();
+  await btn('Reports').waitFor();
+  await click('Reports');
+  await btn('Download CSV').waitFor();
+  await p.waitForURL(base + '/owner?tab=reports');
+  console.log('Owner-only sign-in, explicit editor switch and owner bookmark passed');
 } finally {
   await b?.close();
   if (server.exitCode === null) {

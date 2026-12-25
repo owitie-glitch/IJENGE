@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 export function track(product?: string) {
-  if (!document.querySelector('[data-traffic]') || location.pathname.startsWith('/admin')) return;
+  if (!document.querySelector('[data-traffic]') || /^\/(admin|owner)(\/|$)/.test(location.pathname)) return;
   void fetch('/api/traffic', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

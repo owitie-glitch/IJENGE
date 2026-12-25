@@ -24,10 +24,16 @@ export async function POST(req: Request) {
       await signIn(email, password);
       return Response.json({ ok: true });
     }
-    if (action === 'login') {
+    if (action === 'login' || action === 'ownerLogin') {
       await limit(req, 'login', 15);
       const { email, password } = login.parse(input);
-      await signIn(email, password);
+      if (action === 'ownerLogin') {
+        const active = await current();
+        if (active && (active.role === 'owner' || active.id !== input.switchFrom)) {
+          throw new Problem('The signed-in account changed. Refresh the owner page to continue.', 409);
+        }
+      }
+      await signIn(email, password, action === 'ownerLogin');
       return Response.json({ ok: true });
     }
     if (action === 'logout') {

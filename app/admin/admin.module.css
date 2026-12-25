@@ -41,6 +41,7 @@
 .shell nav, .profile { display: grid; gap: .4rem; }
 .profile { padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .profile small { padding: .4rem .6rem; }
+.profile a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: .6rem; color: var(--orange); }
 .shell main { width: min(100%, 86rem); margin-inline: auto; padding: clamp(1rem,4.3vw,5rem); }
 .shell button, .login button, .top a, .publish a, .preview {
   display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 2.75rem;

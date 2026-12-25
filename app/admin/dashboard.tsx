@@ -33,7 +33,15 @@ const brand = (
   </a>
 );
 
-export function Login({ configured, local, reports }: { configured: boolean; local: boolean; reports: boolean }) {
+type LoginProps = {
+  configured: boolean;
+  local: boolean;
+  reports: boolean;
+  ownerOnly: boolean;
+  switchFrom: Pick<Dashboard['user'], 'id' | 'role'> | null;
+};
+
+export function Login({ configured, local, reports, ownerOnly, switchFrom }: LoginProps) {
   const [ready, setReady] = useState(false);
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState('');
@@ -50,8 +58,13 @@ export function Login({ configured, local, reports }: { configured: boolean; loc
     setError('');
     setBusy(true);
     try {
-      await request(signup ? 'signup' : 'login', Object.fromEntries(fields));
-      location.replace(reports ? '/admin?tab=reports' : '/admin');
+      if (ownerOnly) {
+        await request('ownerLogin', { ...Object.fromEntries(fields), switchFrom: switchFrom?.id });
+        location.replace(reports ? '/owner?tab=reports' : '/owner');
+      } else {
+        await request(signup ? 'signup' : 'login', Object.fromEntries(fields));
+        location.replace('/admin');
+      }
     } catch (e) {
       setError(message(e));
       setBusy(false);
@@ -69,13 +82,17 @@ export function Login({ configured, local, reports }: { configured: boolean; loc
       </div>
       <div className={s.loginSide}>
         <form className={s.panel} method="post" onSubmit={login} key={signup ? 'signup' : 'login'}>
-          <span className={s.kicker}>IJENGE / {local ? 'Local workspace' : 'Staff access'}</span>
-          <h1>{signup ? 'Create account' : 'Sign in'}</h1>
+          <span className={s.kicker}>IJENGE / {local ? 'Local workspace' : ownerOnly ? 'Owner dashboard' : 'Staff access'}</span>
+          <h1>{ownerOnly ? 'Owner sign in' : signup ? 'Create account' : 'Sign in'}</h1>
           {configured ? (
             <>
+              {switchFrom && (
+                <p>You’re signed in as {switchFrom.role === 'editor' ? 'an editor' : 'sales staff'}.
+                  Save any edits first. Signing in as the owner switches all IJENGE tabs in this browser profile.</p>
+              )}
               {signup && <p>For IJENGE editors. Ask the site owner for an invitation code and use the email address they invited.</p>}
               <label>
-                Email address
+                {ownerOnly ? 'Owner login ID or email' : 'Email address'}
                 <input name="email" type="email" autoComplete="username" required />
               </label>
               {signup && (
@@ -97,15 +114,18 @@ export function Login({ configured, local, reports }: { configured: boolean; loc
               )}
               {error && <p role="alert">{error}</p>}
               <button className={s.primary} disabled={!ready || busy}>
-                {signup ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Open dashboard')}
+                {signup ? (busy ? 'Creating account…' : 'Create account') :
+                  (busy ? 'Signing in…' : switchFrom ? 'Switch to owner' : 'Open dashboard')}
                 <ArrowUpRight size={18} />
               </button>
+              {ownerOnly ? <a href="/admin">{switchFrom ? 'Back to staff dashboard' : 'Staff sign in'}</a> :
               <button type="button" disabled={!ready || busy} onClick={() => {
                 setError('');
                 setSignup(!signup);
               }}>
                 {signup ? 'Back to sign in' : 'Create account'}
-              </button>
+              </button>}
+              {!ownerOnly && !signup && <a href="/owner">Owner sign in</a>}
             </>
           ) : (
             <p>Staff sign-in is not configured on this deployment.</p>
@@ -229,7 +249,7 @@ export function Admin({ initial, reports }: { initial: Dashboard; reports: boole
   const canEdit = user.role !== 'sales';
   function go(page: Tab) {
     if (page === 'Reports' || tab === 'Reports') {
-      history.replaceState(null, '', page === 'Reports' ? '/admin?tab=reports' : '/admin');
+      history.replaceState(null, '', page === 'Reports' ? '/owner?tab=reports' : '/owner');
     }
     setIssued(null);
     setTab(page);
@@ -328,6 +348,7 @@ export function Admin({ initial, reports }: { initial: Dashboard; reports: boole
         </nav>
         <div className={s.profile}>
           <small>{user.email}</small>
+          {!owner && <a href="/owner">Owner sign in <ArrowUpRight size={16} /></a>}
           <button onClick={() => setEdit('password')}>
             <CircleUserRound size={17} />
             Change password
@@ -336,7 +357,7 @@ export function Admin({ initial, reports }: { initial: Dashboard; reports: boole
             onClick={() =>
               run(async () => {
                 await request('logout');
-                location.replace('/admin');
+                location.replace(owner ? '/owner' : '/admin');
               })
             }
           >
