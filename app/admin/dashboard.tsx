@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowUpRight,
   Box,
@@ -32,9 +32,11 @@ const brand = (
 );
 
 export function Login({ configured, local }: { configured: boolean; local: boolean }) {
+  const [ready, setReady] = useState(false);
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(() => setReady(true), []);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
@@ -64,7 +66,7 @@ export function Login({ configured, local }: { configured: boolean; local: boole
         </span>
       </div>
       <div className={s.loginSide}>
-        <form className={s.panel} onSubmit={login} key={signup ? 'signup' : 'login'}>
+        <form className={s.panel} method="post" onSubmit={login} key={signup ? 'signup' : 'login'}>
           <span className={s.kicker}>IJENGE / {local ? 'Local workspace' : 'Staff access'}</span>
           <h1>{signup ? 'Create account' : 'Sign in'}</h1>
           {configured ? (
@@ -92,11 +94,11 @@ export function Login({ configured, local }: { configured: boolean; local: boole
                 </label>
               )}
               {error && <p role="alert">{error}</p>}
-              <button className={s.primary} disabled={busy}>
+              <button className={s.primary} disabled={!ready || busy}>
                 {signup ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Open dashboard')}
                 <ArrowUpRight size={18} />
               </button>
-              <button type="button" disabled={busy} onClick={() => {
+              <button type="button" disabled={!ready || busy} onClick={() => {
                 setError('');
                 setSignup(!signup);
               }}>
