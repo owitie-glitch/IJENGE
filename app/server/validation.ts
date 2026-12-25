@@ -65,6 +65,10 @@ export const siteSchema = z
 
 export const login = z.object({ email: z.email().max(254).toLowerCase(), password: z.string().min(1).max(128) });
 export const staff = login.extend({ password: z.string().min(12).max(128), role: z.enum(['editor', 'sales']) });
+export const signup = staff.omit({ role: true }).extend({
+  action: z.literal('signup'),
+  code: z.string().trim().toLowerCase().regex(/^[0-9a-f]{32}$/, 'Enter the 32-character invitation code.'),
+}).strict();
 const details = { name: text(120), phone: text(40) };
 const optional = z.string().trim().max(1000).optional();
 export const enquiry = z.discriminatedUnion('kind', [

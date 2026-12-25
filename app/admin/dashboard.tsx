@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   CircleUserRound,
+  Copy,
   Eye,
   FolderOpen,
   Globe,
@@ -31,13 +32,21 @@ const brand = (
 );
 
 export function Login({ configured, local }: { configured: boolean; local: boolean }) {
+  const [signup, setSignup] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const fields = new FormData(e.currentTarget);
+    if (signup && fields.get('password') !== fields.get('confirm')) {
+      setError('The passwords do not match.');
+      return;
+    }
+    fields.delete('confirm');
+    setError('');
     setBusy(true);
     try {
-      await request('login', Object.fromEntries(new FormData(e.currentTarget)));
+      await request(signup ? 'signup' : 'login', Object.fromEntries(fields));
       location.replace('/admin');
     } catch (e) {
       setError(message(e));
@@ -55,22 +64,43 @@ export function Login({ configured, local }: { configured: boolean; local: boole
         </span>
       </div>
       <div className={s.loginSide}>
-        <form className={s.panel} onSubmit={login}>
+        <form className={s.panel} onSubmit={login} key={signup ? 'signup' : 'login'}>
           <span className={s.kicker}>IJENGE / {local ? 'Local workspace' : 'Staff access'}</span>
-          <h1>Sign in</h1>
+          <h1>{signup ? 'Create account' : 'Sign in'}</h1>
           {configured ? (
             <>
+              {signup && <p>For IJENGE editors. Ask the site owner for an invitation code and use the email address they invited.</p>}
               <label>
                 Email address
                 <input name="email" type="email" autoComplete="username" required />
               </label>
+              {signup && (
+                <label>
+                  Invitation code
+                  <input name="code" required autoCapitalize="none" autoComplete="one-time-code" spellCheck={false} />
+                </label>
+              )}
               <label>
-                Password
-                <input name="password" type="password" autoComplete="current-password" required />
+                {signup ? 'Password · at least 12 characters' : 'Password'}
+                <input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'}
+                  minLength={signup ? 12 : undefined} maxLength={128} required />
               </label>
+              {signup && (
+                <label>
+                  Confirm password
+                  <input name="confirm" type="password" autoComplete="new-password" required maxLength={128} />
+                </label>
+              )}
               {error && <p role="alert">{error}</p>}
               <button className={s.primary} disabled={busy}>
-                {busy ? 'Signing in…' : 'Open dashboard'} <ArrowUpRight size={18} />
+                {signup ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Open dashboard')}
+                <ArrowUpRight size={18} />
+              </button>
+              <button type="button" disabled={busy} onClick={() => {
+                setError('');
+                setSignup(!signup);
+              }}>
+                {signup ? 'Back to sign in' : 'Create account'}
               </button>
             </>
           ) : (
@@ -181,7 +211,8 @@ function Overview({ data, go }: { data: Dashboard; go: (tab: Tab) => void }) {
 export function Admin({ initial }: { initial: Dashboard }) {
   const [data, setData] = useState(initial);
   const [tab, setTab] = useState<Tab>('Overview');
-  const [edit, setEdit] = useState<Edit | 'staff' | 'password' | null>(null);
+  const [edit, setEdit] = useState<Edit | 'staff' | 'password' | 'invite' | null>(null);
+  const [issued, setIssued] = useState<{ email: string; code: string } | null>(null);
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -191,6 +222,7 @@ export function Admin({ initial }: { initial: Dashboard }) {
   const owner = user.role === 'owner';
   const canEdit = user.role !== 'sales';
   function go(page: Tab) {
+    setIssued(null);
     setTab(page);
     setQuery('');
     setNote('');
@@ -474,6 +506,40 @@ export function Admin({ initial }: { initial: Dashboard }) {
         )}
         {tab === 'Staff' && (
           <section className={s.panel}>
+            <h2>Editor invitations</h2>
+            <p>Invite a company editor to create their own account. Codes are valid for 24 hours.</p>
+            <button className={s.primary} disabled={busy} onClick={() => setEdit('invite')}>
+              <Plus size={18} /> Invite editor
+            </button>
+            {issued && (
+              <div className={s.invitation}>
+                <p>Share this one-time code privately with <strong>{issued.email}</strong>. They can select Create account at /admin. The code is only shown here once.</p>
+                <code>{issued.code}</code>
+                <button onClick={() => run(async () => {
+                  await navigator.clipboard.writeText(issued.code);
+                  setNote('Invitation code copied.');
+                })}><Copy size={16} /> Copy code</button>
+                <button onClick={() => setIssued(null)}>Hide code</button>
+              </div>
+            )}
+            {data.invitations.map(i => (
+              <div key={i.id} className={s.row}>
+                <div>
+                  {i.email}
+                  <small>Expires {new Date(i.expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi' })} EAT</small>
+                </div>
+                <button aria-label={'Cancel invitation for ' + i.email} disabled={busy} onClick={() => run(async () => {
+                  const result = await request('cancelInvite', { id: i.id });
+                  if (issued?.email === i.email) setIssued(null);
+                  setData({ ...data, invitations: result.invitations });
+                  setNote('Invitation cancelled.');
+                })}><Trash2 size={16} /></button>
+              </div>
+            ))}
+          </section>
+        )}
+        {tab === 'Staff' && (
+          <section className={s.panel}>
             <h2>Team access</h2>
             <p>Editors manage and publish content. Sales staff can view and update enquiries.</p>
             {members.map((m) => (
@@ -506,6 +572,22 @@ export function Admin({ initial }: { initial: Dashboard }) {
         )}
         {edit && typeof edit === 'object' && site && (
           <Editor site={site} edit={edit} close={() => setEdit(null)} save={save} />
+        )}
+        {edit === 'invite' && (
+          <Modal title="Invite editor" submit="Generate code" close={() => setEdit(null)} onSave={async form => {
+            const email = String(form.get('email')).trim().toLowerCase();
+            const result = await request('invite', { email });
+            setIssued({ email, code: result.code });
+            setData({ ...data, invitations: result.invitations });
+            setNote('');
+            setError('');
+          }}>
+            <label>
+              Editor email
+              <input name="email" type="email" autoComplete="off" required />
+            </label>
+            <p>Generating a code replaces any previous invitation for this email. Share the code privately with the editor.</p>
+          </Modal>
         )}
         {(edit === 'staff' || edit === 'password') && (
           <Modal

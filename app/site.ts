@@ -74,6 +74,7 @@ export type Site = typeof initialSite;
 export type Catalog = Pick<Site, 'products' | 'categories' | 'company'>;
 export type Role = 'owner' | 'editor' | 'sales';
 export type Member = { id: string; email: string; role: Role };
+export type Invitation = { id: string; email: string; expires_at: string };
 export type Revision = { revision: number; live: Site; draft: Site | null };
 export type Enquiry = {
   id: string;
@@ -90,6 +91,7 @@ export type Dashboard = {
   inbox: Enquiry[];
   metrics: Metric[];
   members: Member[];
+  invitations: Invitation[];
 };
 
 export function priceLabel(product: CatalogProduct) {

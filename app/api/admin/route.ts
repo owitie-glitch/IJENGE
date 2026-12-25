@@ -3,13 +3,21 @@ import { addMember, changePassword, changeRole, current, logout, members, signIn
 import { Problem } from '../../server/backend';
 import { failure, guard } from '../../server/http';
 import { limit, revision, save, updateEnquiry } from '../../server/store';
-import { login, siteSchema, staff } from '../../server/validation';
+import { login, signup, siteSchema, staff } from '../../server/validation';
+import { cancelInvitation, invitations, inviteEditor, registerEditor } from '../../server/invitations';
 
 export async function POST(req: Request) {
   try {
     guard(req, 1600000);
     const input = await req.json();
     const action = input.action;
+    if (action === 'signup') {
+      await limit(req, 'signup', 10);
+      const { email, password, code } = signup.parse(input);
+      await registerEditor(email, password, code);
+      await signIn(email, password);
+      return Response.json({ ok: true });
+    }
     if (action === 'login') {
       await limit(req, 'login', 15);
       const { email, password } = login.parse(input);
@@ -22,6 +30,12 @@ export async function POST(req: Request) {
     }
     const user = await current();
     if (!user) throw new Problem('Sign in again to continue.', 401);
+    if (action === 'invite' || action === 'cancelInvite') {
+      if (user.role !== 'owner') throw new Problem('Owner access required.', 403);
+      const code = action === 'invite' ? await inviteEditor(login.shape.email.parse(input.email)) : undefined;
+      if (action === 'cancelInvite') await cancelInvitation(z.uuid().parse(input.id));
+      return Response.json({ code, invitations: await invitations() }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     if (action === 'password') {
       await changePassword(user, z.string().min(12).max(128).parse(input.password));
       return Response.json({ ok: true });

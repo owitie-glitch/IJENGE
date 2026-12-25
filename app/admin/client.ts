@@ -1,6 +1,6 @@
-import type { Member, Revision } from '../site';
+import type { Invitation, Member, Revision } from '../site';
 
-type Result = { content: Revision; members: Member[]; image: string };
+type Result = { content: Revision; members: Member[]; image: string; invitations: Invitation[]; code: string };
 
 export async function request(action: string, data: Record<string, unknown> = {}, file?: File): Promise<Result> {
   const response = await fetch(file ? '/api/admin/upload' : '/api/admin', {
